@@ -2,9 +2,20 @@
   "expo": {
     "name": "Jira Mini",
     "slug": "jira-mini",
+    "owner": "dinhquan190726s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "android": { "package": "com.nhom.jiramini" }
+    "android": {
+      "package": "com.nhom.jiramini"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d3ad7f96-4f6f-40aa-a98d-779e447f37fb"
+      }
+    },
+    "plugins": [
+      "expo-asset"
+    ]
   }
 }

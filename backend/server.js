@@ -17,6 +17,15 @@ const fail = (res, code, error) => res.status(code).json({ error });
 const sign = u => jwt.sign({ id: u.id, role: u.role, name: u.name }, SECRET, { expiresIn: '7d' });
 const publicUser = u => ({ id: u.id, name: u.name, email: u.email, role: u.role });
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const isInt = v => /^\d+$/.test(String(v));
+// Ngày hợp lệ theo lịch (loại 2026-02-30), không chỉ khớp mẫu YYYY-MM-DD
+const isValidDate = s => {
+  if (!DATE_RE.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number), dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+};
+const userExists = async id => isInt(id) && (await pool.query('SELECT 1 FROM users WHERE id=$1', [id])).rowCount > 0;
 const mine = (t, u) => t.assignee_id === u.id || t.created_by === u.id;
 
 function auth(req, res, next) {
@@ -30,6 +39,7 @@ app.get('/', (_, res) => res.json({ ok: true, name: 'Jira Mini API' }));
 app.post('/auth/register', wrap(async (req, res) => {
   const { name, email, password, role } = req.body;
   if (!name || !email || !password || password.length < 6) return fail(res, 400, 'Nhập đủ tên, email, mật khẩu (>= 6 ký tự)');
+  if (!EMAIL_RE.test(String(email).trim())) return fail(res, 400, 'Email không đúng định dạng');
   if (!['manager', 'member'].includes(role)) return fail(res, 400, 'Vai trò không hợp lệ');
   try {
     const r = await pool.query('INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,$4) RETURNING *',
@@ -57,11 +67,14 @@ app.get('/stats', auth, wrap(async (_, res) => {
 }));
 
 app.get('/tasks', auth, wrap(async (req, res) => {
+  const a = req.query.assignee;
+  if (a && !['me', 'none'].includes(a) && !isInt(a)) return fail(res, 400, 'Bộ lọc người thực hiện không hợp lệ');
   const { text, values } = buildTaskQuery(req.query, req.user.id);
   res.json((await pool.query(text, values)).rows);
 }));
 
 app.get('/tasks/:id', auth, wrap(async (req, res) => {
+  if (!isInt(req.params.id)) return fail(res, 404, 'Không tìm thấy công việc');
   const t = await getTask(req.params.id);
   if (!t) return fail(res, 404, 'Không tìm thấy công việc');
   const h = await pool.query(`SELECT h.*, u.name AS user_name FROM task_history h LEFT JOIN users u ON u.id=h.user_id
@@ -74,7 +87,8 @@ app.post('/tasks', auth, wrap(async (req, res) => {
   if (!b.title || !b.title.trim()) return fail(res, 400, 'Tiêu đề không được để trống');
   const priority = b.priority || 'MEDIUM';
   if (!PRIORITIES.includes(priority)) return fail(res, 400, 'Mức ưu tiên không hợp lệ');
-  if (b.due_date && !DATE_RE.test(b.due_date)) return fail(res, 400, 'Hạn phải có dạng YYYY-MM-DD');
+  if (b.due_date && !isValidDate(b.due_date)) return fail(res, 400, 'Hạn phải là ngày hợp lệ dạng YYYY-MM-DD');
+  if (isM && b.assignee_id && !(await userExists(b.assignee_id))) return fail(res, 400, 'Người thực hiện không tồn tại');
   const assignee = isM ? (b.assignee_id || null) : req.user.id; // thành viên chỉ tự nhận việc
   const r = await pool.query(`INSERT INTO tasks(title,description,priority,due_date,assignee_id,created_by)
     VALUES($1,$2,$3,$4,$5,$6) RETURNING id`, [b.title.trim(), b.description || null, priority, b.due_date || null, assignee, req.user.id]);
@@ -82,6 +96,7 @@ app.post('/tasks', auth, wrap(async (req, res) => {
 }));
 
 app.patch('/tasks/:id', auth, wrap(async (req, res) => {
+  if (!isInt(req.params.id)) return fail(res, 404, 'Không tìm thấy công việc');
   const t = await getTask(req.params.id), b = req.body, isM = req.user.role === 'manager';
   if (!t) return fail(res, 404, 'Không tìm thấy công việc');
   if (!isM && !mine(t, req.user)) return fail(res, 403, 'Bạn không có quyền sửa việc này');
@@ -90,7 +105,8 @@ app.patch('/tasks/:id', auth, wrap(async (req, res) => {
   if ('assignee_id' in b) { if (!isM) return fail(res, 403, 'Chỉ quản lý được gán người'); f.assignee_id = b.assignee_id || null; }
   if ('title' in f && !(f.title || '').trim()) return fail(res, 400, 'Tiêu đề không được để trống');
   if (f.priority && !PRIORITIES.includes(f.priority)) return fail(res, 400, 'Mức ưu tiên không hợp lệ');
-  if (f.due_date && !DATE_RE.test(f.due_date)) return fail(res, 400, 'Hạn phải có dạng YYYY-MM-DD');
+  if (f.due_date && !isValidDate(f.due_date)) return fail(res, 400, 'Hạn phải là ngày hợp lệ dạng YYYY-MM-DD');
+  if (f.assignee_id && !(await userExists(f.assignee_id))) return fail(res, 400, 'Người thực hiện không tồn tại');
   const keys = Object.keys(f);
   if (!keys.length) return fail(res, 400, 'Không có gì để cập nhật');
   await pool.query(`UPDATE tasks SET ${keys.map((k, i) => `${k}=$${i + 1}`).join(',')}, updated_at=now() WHERE id=$${keys.length + 1}`,
@@ -99,6 +115,7 @@ app.patch('/tasks/:id', auth, wrap(async (req, res) => {
 }));
 
 app.post('/tasks/:id/transition', auth, wrap(async (req, res) => {
+  if (!isInt(req.params.id)) return fail(res, 404, 'Không tìm thấy công việc');
   const t = await getTask(req.params.id), to = req.body.to;
   if (!t) return fail(res, 404, 'Không tìm thấy công việc');
   if (req.user.role !== 'manager' && !mine(t, req.user)) return fail(res, 403, 'Việc này không thuộc về bạn');
@@ -113,7 +130,9 @@ app.post('/tasks/:id/transition', auth, wrap(async (req, res) => {
 
 app.delete('/tasks/:id', auth, wrap(async (req, res) => {
   if (req.user.role !== 'manager') return fail(res, 403, 'Chỉ quản lý được xoá');
-  await pool.query('DELETE FROM tasks WHERE id=$1', [req.params.id]);
+  if (!isInt(req.params.id)) return fail(res, 404, 'Không tìm thấy công việc');
+  const r = await pool.query('DELETE FROM tasks WHERE id=$1', [req.params.id]);
+  if (!r.rowCount) return fail(res, 404, 'Không tìm thấy công việc');
   res.json({ ok: true });
 }));
 
