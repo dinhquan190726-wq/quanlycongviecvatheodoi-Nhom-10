@@ -1,0 +1,19 @@
+# TC-UI-20: Tạo việc chỉ có tiêu đề -> xuất hiện trong danh sách
+appId: com.nhom.qlcv
+name: TC-UI-20 Tạo việc hợp lệ
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: ${output.title}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*${output.title}.*"
+    timeout: 20000

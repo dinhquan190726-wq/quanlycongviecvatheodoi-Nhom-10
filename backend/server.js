@@ -7,8 +7,9 @@ const { STATUSES, PRIORITIES, TRANSITIONS, checkTransition } = require('./workfl
 const { BASE, buildTaskQuery } = require('./query');
 
 pg.types.setTypeParser(1082, v => v); // DATE -> 'YYYY-MM-DD'
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5 });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false }, max: 5 });
 const SECRET = process.env.JWT_SECRET || 'dev-secret';
+if (!process.env.JWT_SECRET && require.main === module) console.warn('CẢNH BÁO: chưa đặt JWT_SECRET, đang dùng khoá mặc định (không an toàn)');
 const app = express();
 app.use(cors()); app.use(express.json());
 
@@ -19,6 +20,10 @@ const publicUser = u => ({ id: u.id, name: u.name, email: u.email, role: u.role 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isInt = v => /^\d+$/.test(String(v));
+const isStr = v => typeof v === 'string';
+// Giá trị có gửi lên nhưng không phải chuỗi (số, mảng, đối tượng) -> 400 thay vì 500
+const badTypes = (...vals) => vals.some(v => v !== undefined && v !== null && !isStr(v));
+const BAD_BODY = 'Dữ liệu gửi lên không hợp lệ';
 // Ngày hợp lệ theo lịch (loại 2026-02-30), không chỉ khớp mẫu YYYY-MM-DD
 const isValidDate = s => {
   if (!DATE_RE.test(s)) return false;
@@ -34,10 +39,11 @@ function auth(req, res, next) {
 }
 const getTask = async id => (await pool.query(BASE + ' WHERE t.id = $1', [id])).rows[0];
 
-app.get('/', (_, res) => res.json({ ok: true, name: 'Jira Mini API' }));
+app.get('/', (_, res) => res.json({ ok: true, name: 'QLCV API' }));
 
 app.post('/auth/register', wrap(async (req, res) => {
   const { name, email, password, role } = req.body;
+  if (badTypes(name, email, password, role)) return fail(res, 400, BAD_BODY);
   if (!name || !email || !password || password.length < 6) return fail(res, 400, 'Nhập đủ tên, email, mật khẩu (>= 6 ký tự)');
   if (!EMAIL_RE.test(String(email).trim())) return fail(res, 400, 'Email không đúng định dạng');
   if (!['manager', 'member'].includes(role)) return fail(res, 400, 'Vai trò không hợp lệ');
@@ -49,6 +55,7 @@ app.post('/auth/register', wrap(async (req, res) => {
 }));
 
 app.post('/auth/login', wrap(async (req, res) => {
+  if (badTypes(req.body.email, req.body.password)) return fail(res, 400, BAD_BODY);
   const r = await pool.query('SELECT * FROM users WHERE email=$1', [(req.body.email || '').trim().toLowerCase()]);
   const u = r.rows[0];
   if (!u || !(await bcrypt.compare(req.body.password || '', u.password_hash))) return fail(res, 401, 'Sai email hoặc mật khẩu');
@@ -69,6 +76,8 @@ app.get('/stats', auth, wrap(async (_, res) => {
 app.get('/tasks', auth, wrap(async (req, res) => {
   const a = req.query.assignee;
   if (a && !['me', 'none'].includes(a) && !isInt(a)) return fail(res, 400, 'Bộ lọc người thực hiện không hợp lệ');
+  if (req.query.status && !STATUSES.includes(req.query.status)) return fail(res, 400, 'Bộ lọc trạng thái không hợp lệ');
+  if (req.query.priority && !PRIORITIES.includes(req.query.priority)) return fail(res, 400, 'Bộ lọc ưu tiên không hợp lệ');
   const { text, values } = buildTaskQuery(req.query, req.user.id);
   res.json((await pool.query(text, values)).rows);
 }));
@@ -84,6 +93,7 @@ app.get('/tasks/:id', auth, wrap(async (req, res) => {
 
 app.post('/tasks', auth, wrap(async (req, res) => {
   const b = req.body, isM = req.user.role === 'manager';
+  if (badTypes(b.title, b.description, b.priority, b.due_date)) return fail(res, 400, BAD_BODY);
   if (!b.title || !b.title.trim()) return fail(res, 400, 'Tiêu đề không được để trống');
   const priority = b.priority || 'MEDIUM';
   if (!PRIORITIES.includes(priority)) return fail(res, 400, 'Mức ưu tiên không hợp lệ');
@@ -100,6 +110,7 @@ app.patch('/tasks/:id', auth, wrap(async (req, res) => {
   const t = await getTask(req.params.id), b = req.body, isM = req.user.role === 'manager';
   if (!t) return fail(res, 404, 'Không tìm thấy công việc');
   if (!isM && !mine(t, req.user)) return fail(res, 403, 'Bạn không có quyền sửa việc này');
+  if (badTypes(b.title, b.description, b.priority, b.due_date)) return fail(res, 400, BAD_BODY);
   const f = {};
   for (const k of ['title', 'description', 'priority', 'due_date']) if (k in b) f[k] = b[k] === '' ? null : b[k];
   if ('assignee_id' in b) { if (!isM) return fail(res, 403, 'Chỉ quản lý được gán người'); f.assignee_id = b.assignee_id || null; }

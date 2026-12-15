@@ -47,7 +47,7 @@ function LoginScreen({ onAuth }) {
     <SafeAreaView style={[s.root, { justifyContent: 'center' }]}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 24 }} keyboardShouldPersistTaps="handled">
-          <Text style={s.logo}>Jira Mini</Text>
+          <Text style={s.logo}>QLCV</Text>
           <Text style={[s.sub, { marginBottom: 24 }]}>Quản lý công việc & theo dõi lỗi cho nhóm</Text>
           <View style={s.card}>
             {reg && <Field label="Họ tên" value={f.name} onChangeText={set('name')} placeholder="Nguyễn Văn A" />}

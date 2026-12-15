@@ -1,0 +1,20 @@
+# TC-AU-05: Email "abc" phải bị từ chối
+appId: com.nhom.qlcv
+name: TC-UI-02 (TC-AU-05) Đăng ký email sai định dạng
+---
+- launchApp:
+    clearState: true
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- tapOn: "Nguyễn Văn A"
+- inputText: "x"
+- tapOn: "ban@email.com"
+- inputText: "abc"
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Tạo tài khoản"
+- extendedWaitUntil:
+    visible: "Email không đúng định dạng"
+    timeout: 90000
+- tapOn: "OK"
+- assertVisible: "Đã có tài khoản.*Đăng nhập"

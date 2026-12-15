@@ -1,0 +1,17 @@
+# TC-AU-02: Sai email/mật khẩu -> báo lỗi, ở lại màn hình đăng nhập
+appId: com.nhom.qlcv
+name: TC-UI-01 (TC-AU-02) Đăng nhập sai mật khẩu
+---
+- launchApp:
+    clearState: true
+- tapOn: "ban@email.com"
+- inputText: "khongtontai@t.vn"
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "saimatkhau"
+- hideKeyboard
+- tapOn: "Đăng nhập"
+- extendedWaitUntil:
+    visible: "Sai email hoặc mật khẩu"
+    timeout: 90000
+- tapOn: "OK"
+- assertVisible: "Chưa có tài khoản.*Đăng ký"

@@ -1,0 +1,31 @@
+# TC-UI-30: Hạn 2020-01-01: danh sách hiện ngày 01/01/2020, chi tiết có nhãn Quá hạn
+appId: com.nhom.qlcv
+name: TC-UI-30 Việc quá hạn được đánh dấu
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- evalScript: ${output.title = 'KT' + Date.now()}
+- tapOn: "＋"
+- tapOn: "VD: Lỗi không đăng nhập được"
+- inputText: ${output.title}
+- tapOn: "2026-12-31"
+- inputText: "2020-01-01"
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 20000
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: ${output.title}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*01/01/2020.*"
+    timeout: 20000
+- tapOn: ".*${output.title}.*"
+- extendedWaitUntil:
+    visible: "Chuyển trạng thái"
+    timeout: 20000
+- assertVisible: "Quá hạn"

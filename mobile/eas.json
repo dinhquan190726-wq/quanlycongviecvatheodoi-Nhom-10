@@ -1,4 +1,6 @@
 {
   "cli": { "version": ">= 10.0.0", "appVersionSource": "local" },
-  "build": { "preview": { "android": { "buildType": "apk" } } }
+  "build": {
+    "preview": { "distribution": "internal", "android": { "buildType": "apk" } }
+  }
 }

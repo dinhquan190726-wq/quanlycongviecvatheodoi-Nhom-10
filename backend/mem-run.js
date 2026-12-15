@@ -1,3 +1,5 @@
+// LƯU Ý: pg-mem coi CURRENT_DATE là timestamp nên ca TC-LC-04 (hạn = hôm nay) báo Fail giả.
+// Muốn kết quả chính thức hãy chạy trên PostgreSQL thật: TEST_DATABASE_URL=... node e2e/run-testcases.js
 // Chạy run-testcases.js trên PostgreSQL giả lập trong bộ nhớ (pg-mem)
 const path = require('path'), Module = require('module');
 const { newDb } = require('pg-mem');

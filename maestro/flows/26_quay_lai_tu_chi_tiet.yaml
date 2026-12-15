@@ -1,0 +1,16 @@
+# TC-UI-26: Bấm "← Quay lại" -> về danh sách
+appId: com.nhom.qlcv
+name: TC-UI-26 Quay lại từ màn hình chi tiết
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- runFlow: ../subflows/open_task.yaml
+- tapOn: "← Quay lại"
+- assertVisible: "Xin chào, .*"

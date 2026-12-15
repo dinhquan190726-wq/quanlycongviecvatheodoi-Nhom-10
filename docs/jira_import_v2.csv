@@ -1,0 +1,18 @@
+﻿Summary,Issue Type,Priority,Labels,Labels,Description
+[BUG] Đăng ký: mật khẩu kiểu số làm server trả 500 (TC-IN-01),Bug,High,kiem-thu,bug,"POST /auth/register với password = 123456 (số). Mong đợi 400, thực tế 500. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Đăng ký: họ tên kiểu số làm server trả 500 (TC-IN-02),Bug,High,kiem-thu,bug,"POST /auth/register với name = 123. Mong đợi 400, thực tế 500. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Đăng ký: email kiểu mảng làm server trả 500 (TC-IN-03),Bug,High,kiem-thu,bug,"POST /auth/register với email = [""a@t.vn""]. Mong đợi 400, thực tế 500. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Đăng nhập: mật khẩu kiểu số làm server trả 500 (TC-IN-04),Bug,High,kiem-thu,bug,"POST /auth/login với password = 123456 (số). Mong đợi 400, thực tế 500. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Tạo việc: tiêu đề kiểu số làm server trả 500 (TC-IN-05),Bug,High,kiem-thu,bug,"POST /tasks với title = 123. Mong đợi 400, thực tế 500. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Sửa việc: tiêu đề kiểu số làm server trả 500 (TC-IN-06),Bug,High,kiem-thu,bug,"PATCH /tasks/:id với title = 123. Mong đợi 400, thực tế 500. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Lọc status không có thật trả 200 thay vì 400 (TC-IN-07),Bug,Medium,kiem-thu,bug,"GET /tasks?status=ABC. Mong đợi 400, thực tế 200 và danh sách rỗng. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+[BUG] Lọc priority không có thật trả 200 thay vì 400 (TC-IN-08),Bug,Medium,kiem-thu,bug,"GET /tasks?priority=ABC. Mong đợi 400, thực tế 200 và danh sách rỗng. Đã sửa trong backend/server.js, chạy lại 71/71 Pass."
+"Đổi tên sản phẩm thành QLCV (code, app.json, tài liệu, slide)",Task,Medium,phat-trien,nop-bai,Thay Jira Mini bằng QLCV; gói Android com.nhom.qlcv.
+Push code đợt 2 lên GitHub và kiểm tra Render đã deploy bản mới,Task,High,phat-trien,nop-bai,"Xem docs/HUONG_DAN_TRIEN_KHAI.md mục 0, 1, 3."
+Build APK QLCV bằng Expo EAS,Task,High,phat-trien,kiem-thu,eas build -p android --profile preview; lưu link APK.
+Chạy 30 kịch bản Maestro và điền kết quả vào Excel,Task,High,kiem-thu,nop-bai,Cột G/I của TC-UI-01..30; Fail thì tạo Bug.
+Thiết lập GitHub Actions chạy test API,Task,Medium,kiem-thu,phat-trien,.github/workflows/test.yml; chụp ảnh dấu tích xanh.
+Cập nhật slide v4 và nộp bài,Task,Medium,nop-bai,,"Điền tên thành viên, GVHD, kết quả Maestro."
+20 test case - Quân Đinh,Task,High,kiem-thu,nop-bai,51 ca API + 10 ca UI đã thiết kế. Gán Assignee = Quân Đinh.
+20 test case - Thành viên 2,Task,High,kiem-thu,nop-bai,"20 ca API đợt 2 (TC-IN, AU-06..08, PQ-06..07, LC-04..05, LS-01, ER-04). Đổi tên và gán Assignee."
+20 test case - Thành viên 3,Task,High,kiem-thu,nop-bai,20 ca UI Maestro TC-UI-11..30. Đổi tên và gán Assignee.

@@ -1,0 +1,641 @@
+[
+ {
+  "id": "TC-ST-01",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: TODO → TODO",
+  "steps": "Việc đang ở TODO; Quản lý chuyển sang TODO",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-02",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: TODO → TODO",
+  "steps": "Việc đang ở TODO; Thành viên chuyển sang TODO",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-03",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: TODO → IN_PROGRESS",
+  "steps": "Việc đang ở TODO; Quản lý chuyển sang IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-04",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: TODO → IN_PROGRESS",
+  "steps": "Việc đang ở TODO; Thành viên chuyển sang IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-05",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: TODO → IN_REVIEW",
+  "steps": "Việc đang ở TODO; Quản lý chuyển sang IN_REVIEW",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ TODO sang IN_REVIEW",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-06",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: TODO → IN_REVIEW",
+  "steps": "Việc đang ở TODO; Thành viên chuyển sang IN_REVIEW",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ TODO sang IN_REVIEW",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-07",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: TODO → DONE",
+  "steps": "Việc đang ở TODO; Quản lý chuyển sang DONE",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ TODO sang DONE",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-08",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: TODO → DONE",
+  "steps": "Việc đang ở TODO; Thành viên chuyển sang DONE",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ TODO sang DONE",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-09",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_PROGRESS → TODO",
+  "steps": "Việc đang ở IN_PROGRESS; Quản lý chuyển sang TODO",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-10",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_PROGRESS → TODO",
+  "steps": "Việc đang ở IN_PROGRESS; Thành viên chuyển sang TODO",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-11",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_PROGRESS → IN_PROGRESS",
+  "steps": "Việc đang ở IN_PROGRESS; Quản lý chuyển sang IN_PROGRESS",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-12",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_PROGRESS → IN_PROGRESS",
+  "steps": "Việc đang ở IN_PROGRESS; Thành viên chuyển sang IN_PROGRESS",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-13",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_PROGRESS → IN_REVIEW",
+  "steps": "Việc đang ở IN_PROGRESS; Quản lý chuyển sang IN_REVIEW",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-14",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_PROGRESS → IN_REVIEW",
+  "steps": "Việc đang ở IN_PROGRESS; Thành viên chuyển sang IN_REVIEW",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-15",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_PROGRESS → DONE",
+  "steps": "Việc đang ở IN_PROGRESS; Quản lý chuyển sang DONE",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ IN_PROGRESS sang DONE",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-16",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_PROGRESS → DONE",
+  "steps": "Việc đang ở IN_PROGRESS; Thành viên chuyển sang DONE",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ IN_PROGRESS sang DONE",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-17",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_REVIEW → TODO",
+  "steps": "Việc đang ở IN_REVIEW; Quản lý chuyển sang TODO",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ IN_REVIEW sang TODO",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-18",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_REVIEW → TODO",
+  "steps": "Việc đang ở IN_REVIEW; Thành viên chuyển sang TODO",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ IN_REVIEW sang TODO",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-19",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_REVIEW → IN_PROGRESS",
+  "steps": "Việc đang ở IN_REVIEW; Quản lý chuyển sang IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-20",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_REVIEW → IN_PROGRESS",
+  "steps": "Việc đang ở IN_REVIEW; Thành viên chuyển sang IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-21",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_REVIEW → IN_REVIEW",
+  "steps": "Việc đang ở IN_REVIEW; Quản lý chuyển sang IN_REVIEW",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-22",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_REVIEW → IN_REVIEW",
+  "steps": "Việc đang ở IN_REVIEW; Thành viên chuyển sang IN_REVIEW",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-23",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: IN_REVIEW → DONE",
+  "steps": "Việc đang ở IN_REVIEW; Quản lý chuyển sang DONE",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-24",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: IN_REVIEW → DONE",
+  "steps": "Việc đang ở IN_REVIEW; Thành viên chuyển sang DONE",
+  "expected": "HTTP 403",
+  "actual": "HTTP 403 - Vai trò của bạn không được phép chuyển trạng thái này",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-25",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: DONE → TODO",
+  "steps": "Việc đang ở DONE; Quản lý chuyển sang TODO",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ DONE sang TODO",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-26",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: DONE → TODO",
+  "steps": "Việc đang ở DONE; Thành viên chuyển sang TODO",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ DONE sang TODO",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-27",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: DONE → IN_PROGRESS",
+  "steps": "Việc đang ở DONE; Quản lý chuyển sang IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-28",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: DONE → IN_PROGRESS",
+  "steps": "Việc đang ở DONE; Thành viên chuyển sang IN_PROGRESS",
+  "expected": "HTTP 403",
+  "actual": "HTTP 403 - Vai trò của bạn không được phép chuyển trạng thái này",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-29",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: DONE → IN_REVIEW",
+  "steps": "Việc đang ở DONE; Quản lý chuyển sang IN_REVIEW",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ DONE sang IN_REVIEW",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-30",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: DONE → IN_REVIEW",
+  "steps": "Việc đang ở DONE; Thành viên chuyển sang IN_REVIEW",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không thể chuyển từ DONE sang IN_REVIEW",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-31",
+  "group": "Chuyển trạng thái",
+  "name": "Quản lý: DONE → DONE",
+  "steps": "Việc đang ở DONE; Quản lý chuyển sang DONE",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ST-32",
+  "group": "Chuyển trạng thái",
+  "name": "Thành viên: DONE → DONE",
+  "steps": "Việc đang ở DONE; Thành viên chuyển sang DONE",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Việc đang ở trạng thái này rồi",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-01",
+  "group": "Tài khoản",
+  "name": "Đăng nhập đúng",
+  "steps": "Email và mật khẩu đúng",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-02",
+  "group": "Tài khoản",
+  "name": "Sai mật khẩu",
+  "steps": "Mật khẩu sai",
+  "expected": "HTTP 401",
+  "actual": "HTTP 401 - Sai email hoặc mật khẩu",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-03",
+  "group": "Tài khoản",
+  "name": "Email trùng",
+  "steps": "Đăng ký lại an@t.vn",
+  "expected": "HTTP 409",
+  "actual": "HTTP 409 - Email đã tồn tại",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-04",
+  "group": "Tài khoản",
+  "name": "Mật khẩu 5 ký tự (biên)",
+  "steps": "Đăng ký mật khẩu 12345",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Nhập đủ tên, email, mật khẩu (>= 6 ký tự)",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-05",
+  "group": "Tài khoản",
+  "name": "Email sai định dạng",
+  "steps": "Đăng ký email \"abc\"",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Email không đúng định dạng",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-CR-01",
+  "group": "Tạo việc",
+  "name": "Tiêu đề trống",
+  "steps": "Tạo việc tiêu đề toàn dấu cách",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Tiêu đề không được để trống",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-CR-02",
+  "group": "Tạo việc",
+  "name": "Ngày không tồn tại",
+  "steps": "Hạn = 2026-02-30",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Hạn phải là ngày hợp lệ dạng YYYY-MM-DD",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-CR-03",
+  "group": "Tạo việc",
+  "name": "Gán người không tồn tại",
+  "steps": "assignee_id = 9999",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Người thực hiện không tồn tại",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-01",
+  "group": "Phân quyền",
+  "name": "Thành viên gán người",
+  "steps": "PATCH assignee_id",
+  "expected": "HTTP 403",
+  "actual": "HTTP 403 - Chỉ quản lý được gán người",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-02",
+  "group": "Phân quyền",
+  "name": "Sửa việc người khác",
+  "steps": "Bình sửa việc của An",
+  "expected": "HTTP 403",
+  "actual": "HTTP 403 - Bạn không có quyền sửa việc này",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-03",
+  "group": "Phân quyền",
+  "name": "Chuyển việc người khác",
+  "steps": "Bình chuyển việc của An",
+  "expected": "HTTP 403",
+  "actual": "HTTP 403 - Việc này không thuộc về bạn",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-04",
+  "group": "Phân quyền",
+  "name": "Thành viên xoá việc",
+  "steps": "An gọi DELETE",
+  "expected": "HTTP 403",
+  "actual": "HTTP 403 - Chỉ quản lý được xoá",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-05",
+  "group": "Phân quyền",
+  "name": "Không có token",
+  "steps": "GET /tasks không đăng nhập",
+  "expected": "HTTP 401",
+  "actual": "HTTP 401 - Chưa đăng nhập",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ER-01",
+  "group": "Lỗi đầu vào",
+  "name": "Xoá việc không tồn tại",
+  "steps": "Quản lý xoá id 9999",
+  "expected": "HTTP 404",
+  "actual": "HTTP 404 - Không tìm thấy công việc",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ER-02",
+  "group": "Lỗi đầu vào",
+  "name": "Mã việc không phải số",
+  "steps": "GET /tasks/abc",
+  "expected": "HTTP 404",
+  "actual": "HTTP 404 - Không tìm thấy công việc",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ER-03",
+  "group": "Lỗi đầu vào",
+  "name": "Bộ lọc người sai",
+  "steps": "GET /tasks?assignee=abc",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Bộ lọc người thực hiện không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-01",
+  "group": "Lọc / quá hạn",
+  "name": "Quá hạn không gồm việc DONE",
+  "steps": "GET /tasks?overdue=1",
+  "expected": "Chỉ trả về: Lỗi đăng nhập",
+  "actual": "Trả về: Lỗi đăng nhập",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-02",
+  "group": "Lọc / quá hạn",
+  "name": "Kết hợp 4 điều kiện + từ khoá",
+  "steps": "GET /tasks?status=TODO&priority=HIGH&assignee=me&overdue=1&q=%C4%91%C4%83ng%20nh%E1%BA%ADp",
+  "expected": "Chỉ trả về: Lỗi đăng nhập",
+  "actual": "Trả về: Lỗi đăng nhập",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-03",
+  "group": "Lọc / quá hạn",
+  "name": "Kết hợp không có kết quả",
+  "steps": "GET /tasks?status=DONE&overdue=1",
+  "expected": "Chỉ trả về: (rỗng)",
+  "actual": "Trả về: (rỗng)",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-01",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng ký: mật khẩu là số",
+  "steps": "Gửi password = 123456 (kiểu số)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-02",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng ký: họ tên là số",
+  "steps": "Gửi name = 123 (kiểu số)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-03",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng ký: email là mảng",
+  "steps": "Gửi email = [\"in3@t.vn\"]",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-04",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng nhập: mật khẩu là số",
+  "steps": "Đăng nhập an@t.vn với password = 123456 (kiểu số)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-05",
+  "group": "Kiểu dữ liệu",
+  "name": "Tạo việc: tiêu đề là số",
+  "steps": "POST /tasks với title = 123",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-06",
+  "group": "Kiểu dữ liệu",
+  "name": "Sửa việc: tiêu đề là số",
+  "steps": "PATCH title = 123",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-07",
+  "group": "Kiểu dữ liệu",
+  "name": "Lọc theo trạng thái không có thật",
+  "steps": "GET /tasks?status=ABC",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Bộ lọc trạng thái không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-08",
+  "group": "Kiểu dữ liệu",
+  "name": "Lọc theo ưu tiên không có thật",
+  "steps": "GET /tasks?priority=ABC",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Bộ lọc ưu tiên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-09",
+  "group": "Kiểu dữ liệu",
+  "name": "Tạo việc không chọn ưu tiên",
+  "steps": "POST /tasks không có priority",
+  "expected": "HTTP 201, priority = MEDIUM",
+  "actual": "HTTP 201, priority = MEDIUM",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-10",
+  "group": "Kiểu dữ liệu",
+  "name": "Sửa việc với nội dung rỗng",
+  "steps": "PATCH {} (không trường nào)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không có gì để cập nhật",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-11",
+  "group": "Kiểu dữ liệu",
+  "name": "Chuyển trạng thái thiếu trường \"to\"",
+  "steps": "POST /tasks/:id/transition với {}",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Trạng thái không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-06",
+  "group": "Tài khoản",
+  "name": "Email trùng khác chữ hoa/thường",
+  "steps": "Đăng ký lại \"AN@T.VN\"",
+  "expected": "HTTP 409",
+  "actual": "HTTP 409 - Email đã tồn tại",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-07",
+  "group": "Tài khoản",
+  "name": "Vai trò không hợp lệ",
+  "steps": "Đăng ký với role = admin",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Vai trò không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-08",
+  "group": "Tài khoản",
+  "name": "Token giả",
+  "steps": "GET /tasks với \"Bearer abc.def.ghi\"",
+  "expected": "HTTP 401",
+  "actual": "HTTP 401 - Chưa đăng nhập",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-06",
+  "group": "Phân quyền",
+  "name": "Thành viên tạo việc, cố gán cho người khác",
+  "steps": "An tạo việc kèm assignee_id của Bình",
+  "expected": "HTTP 201, người thực hiện = An (bỏ qua assignee_id)",
+  "actual": "HTTP 201, assignee_id = 2",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-07",
+  "group": "Phân quyền",
+  "name": "Thành viên chuyển việc được giao",
+  "steps": "Quản lý giao việc cho An; An chuyển TODO → IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-04",
+  "group": "Lọc / quá hạn",
+  "name": "Biên: hạn = hôm nay không quá hạn",
+  "steps": "Tạo việc hạn hôm nay; GET /tasks?overdue=1&q=Han hom nay",
+  "expected": "Không có việc nào",
+  "actual": "Trả về: (rỗng)",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-05",
+  "group": "Lọc / quá hạn",
+  "name": "Biên: hạn = hôm qua là quá hạn",
+  "steps": "Tạo việc hạn hôm qua; GET /tasks?overdue=1&q=Han hom qua",
+  "expected": "Trả về đúng việc \"Han hom qua\"",
+  "actual": "Trả về: Han hom qua",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LS-01",
+  "group": "Lịch sử",
+  "name": "Ghi lịch sử mỗi lần chuyển trạng thái",
+  "steps": "Chuyển TODO → IN_PROGRESS; GET /tasks/:id",
+  "expected": "history có đúng 1 dòng TODO → IN_PROGRESS",
+  "actual": "history: TODO→IN_PROGRESS",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ER-04",
+  "group": "Lỗi đầu vào",
+  "name": "Chèn SQL vào ô tìm kiếm",
+  "steps": "GET /tasks?q=' OR '1'='1",
+  "expected": "HTTP 200, không có việc nào, bảng tasks còn nguyên",
+  "actual": "HTTP 200, kết quả 0, tổng việc 10",
+  "result": "Pass"
+ }
+]

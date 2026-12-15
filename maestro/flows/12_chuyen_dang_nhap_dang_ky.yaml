@@ -1,0 +1,17 @@
+# TC-UI-12: Bấm liên kết đổi giữa hai form
+appId: com.nhom.qlcv
+name: TC-UI-12 Chuyển qua lại Đăng nhập và Đăng ký
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Chưa có tài khoản.*Đăng ký"
+    timeout: 20000
+- assertNotVisible: "Họ tên"
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- assertVisible: "Họ tên"
+- assertVisible: "Vai trò"
+- assertVisible: "Tạo tài khoản"
+- tapOn: "Đã có tài khoản.*Đăng nhập"
+- assertNotVisible: "Họ tên"
+- assertVisible: "Chưa có tài khoản.*Đăng ký"

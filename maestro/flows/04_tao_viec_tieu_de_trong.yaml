@@ -1,0 +1,13 @@
+# TC-CR-01: Tạo việc không có tiêu đề -> chặn ở phía app
+appId: com.nhom.qlcv
+name: TC-UI-04 (TC-CR-01) Tạo việc tiêu đề trống
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "＋"
+- tapOn: "Lưu"
+- assertVisible: "Vui lòng nhập tiêu đề"
+- tapOn: "OK"

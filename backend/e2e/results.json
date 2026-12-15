@@ -436,8 +436,8 @@
   "group": "Lọc / quá hạn",
   "name": "Quá hạn không gồm việc DONE",
   "steps": "GET /tasks?overdue=1",
-  "expected": "Trả về đúng việc số 34",
-  "actual": "Trả về: 34",
+  "expected": "Chỉ trả về: Lỗi đăng nhập",
+  "actual": "Trả về: Lỗi đăng nhập",
   "result": "Pass"
  },
  {
@@ -445,8 +445,8 @@
   "group": "Lọc / quá hạn",
   "name": "Kết hợp 4 điều kiện + từ khoá",
   "steps": "GET /tasks?status=TODO&priority=HIGH&assignee=me&overdue=1&q=%C4%91%C4%83ng%20nh%E1%BA%ADp",
-  "expected": "Trả về đúng việc số 34",
-  "actual": "Trả về: 34",
+  "expected": "Chỉ trả về: Lỗi đăng nhập",
+  "actual": "Trả về: Lỗi đăng nhập",
   "result": "Pass"
  },
  {
@@ -454,8 +454,188 @@
   "group": "Lọc / quá hạn",
   "name": "Kết hợp không có kết quả",
   "steps": "GET /tasks?status=DONE&overdue=1",
-  "expected": "Trả về đúng việc số (rỗng)",
+  "expected": "Chỉ trả về: (rỗng)",
   "actual": "Trả về: (rỗng)",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-01",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng ký: mật khẩu là số",
+  "steps": "Gửi password = 123456 (kiểu số)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-02",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng ký: họ tên là số",
+  "steps": "Gửi name = 123 (kiểu số)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-03",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng ký: email là mảng",
+  "steps": "Gửi email = [\"in3@t.vn\"]",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-04",
+  "group": "Kiểu dữ liệu",
+  "name": "Đăng nhập: mật khẩu là số",
+  "steps": "Đăng nhập an@t.vn với password = 123456 (kiểu số)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-05",
+  "group": "Kiểu dữ liệu",
+  "name": "Tạo việc: tiêu đề là số",
+  "steps": "POST /tasks với title = 123",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-06",
+  "group": "Kiểu dữ liệu",
+  "name": "Sửa việc: tiêu đề là số",
+  "steps": "PATCH title = 123",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Dữ liệu gửi lên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-07",
+  "group": "Kiểu dữ liệu",
+  "name": "Lọc theo trạng thái không có thật",
+  "steps": "GET /tasks?status=ABC",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Bộ lọc trạng thái không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-08",
+  "group": "Kiểu dữ liệu",
+  "name": "Lọc theo ưu tiên không có thật",
+  "steps": "GET /tasks?priority=ABC",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Bộ lọc ưu tiên không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-09",
+  "group": "Kiểu dữ liệu",
+  "name": "Tạo việc không chọn ưu tiên",
+  "steps": "POST /tasks không có priority",
+  "expected": "HTTP 201, priority = MEDIUM",
+  "actual": "HTTP 201, priority = MEDIUM",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-10",
+  "group": "Kiểu dữ liệu",
+  "name": "Sửa việc với nội dung rỗng",
+  "steps": "PATCH {} (không trường nào)",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Không có gì để cập nhật",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-IN-11",
+  "group": "Kiểu dữ liệu",
+  "name": "Chuyển trạng thái thiếu trường \"to\"",
+  "steps": "POST /tasks/:id/transition với {}",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Trạng thái không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-06",
+  "group": "Tài khoản",
+  "name": "Email trùng khác chữ hoa/thường",
+  "steps": "Đăng ký lại \"AN@T.VN\"",
+  "expected": "HTTP 409",
+  "actual": "HTTP 409 - Email đã tồn tại",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-07",
+  "group": "Tài khoản",
+  "name": "Vai trò không hợp lệ",
+  "steps": "Đăng ký với role = admin",
+  "expected": "HTTP 400",
+  "actual": "HTTP 400 - Vai trò không hợp lệ",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-AU-08",
+  "group": "Tài khoản",
+  "name": "Token giả",
+  "steps": "GET /tasks với \"Bearer abc.def.ghi\"",
+  "expected": "HTTP 401",
+  "actual": "HTTP 401 - Chưa đăng nhập",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-06",
+  "group": "Phân quyền",
+  "name": "Thành viên tạo việc, cố gán cho người khác",
+  "steps": "An tạo việc kèm assignee_id của Bình",
+  "expected": "HTTP 201, người thực hiện = An (bỏ qua assignee_id)",
+  "actual": "HTTP 201, assignee_id = 2",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-PQ-07",
+  "group": "Phân quyền",
+  "name": "Thành viên chuyển việc được giao",
+  "steps": "Quản lý giao việc cho An; An chuyển TODO → IN_PROGRESS",
+  "expected": "HTTP 200",
+  "actual": "HTTP 200",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-04",
+  "group": "Lọc / quá hạn",
+  "name": "Biên: hạn = hôm nay không quá hạn",
+  "steps": "Tạo việc hạn hôm nay; GET /tasks?overdue=1&q=Han hom nay",
+  "expected": "Không có việc nào",
+  "actual": "Trả về: (rỗng)",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LC-05",
+  "group": "Lọc / quá hạn",
+  "name": "Biên: hạn = hôm qua là quá hạn",
+  "steps": "Tạo việc hạn hôm qua; GET /tasks?overdue=1&q=Han hom qua",
+  "expected": "Trả về đúng việc \"Han hom qua\"",
+  "actual": "Trả về: Han hom qua",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-LS-01",
+  "group": "Lịch sử",
+  "name": "Ghi lịch sử mỗi lần chuyển trạng thái",
+  "steps": "Chuyển TODO → IN_PROGRESS; GET /tasks/:id",
+  "expected": "history có đúng 1 dòng TODO → IN_PROGRESS",
+  "actual": "history: TODO→IN_PROGRESS",
+  "result": "Pass"
+ },
+ {
+  "id": "TC-ER-04",
+  "group": "Lỗi đầu vào",
+  "name": "Chèn SQL vào ô tìm kiếm",
+  "steps": "GET /tasks?q=' OR '1'='1",
+  "expected": "HTTP 200, không có việc nào, bảng tasks còn nguyên",
+  "actual": "HTTP 200, kết quả 0, tổng việc 10",
   "result": "Pass"
  }
 ]

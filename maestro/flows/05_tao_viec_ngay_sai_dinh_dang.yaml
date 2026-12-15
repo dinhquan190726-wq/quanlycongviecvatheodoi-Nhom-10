@@ -1,0 +1,18 @@
+# Hạn "31/12/2026" sai dạng YYYY-MM-DD -> chặn ở phía app
+appId: com.nhom.qlcv
+name: TC-UI-05 Tạo việc hạn sai định dạng
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "＋"
+- tapOn: "VD: Lỗi không đăng nhập được"
+- inputText: "Viec ngay sai"
+- tapOn: "2026-12-31"
+- inputText: "31/12/2026"
+- hideKeyboard
+- tapOn: "Lưu"
+- assertVisible: "Hạn phải có dạng.*"
+- tapOn: "OK"

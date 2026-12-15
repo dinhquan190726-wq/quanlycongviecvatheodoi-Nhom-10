@@ -1,0 +1,25 @@
+# Đăng ký tài khoản mới (email duy nhất mỗi lần chạy) rồi chờ vào màn hình danh sách.
+# Tham số: NAME (chỉ ASCII), ROLE = member | manager
+appId: com.nhom.qlcv
+---
+- evalScript: ${output.email = 'ui' + Date.now() + '@t.vn'}
+- launchApp:
+    clearState: true
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- tapOn: "Nguyễn Văn A"
+- inputText: ${NAME}
+- tapOn: "ban@email.com"
+- inputText: ${output.email}
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "123456"
+- hideKeyboard
+- runFlow:
+    when:
+      true: ${ROLE == 'manager'}
+    commands:
+      - tapOn: "Quản lý"
+- tapOn: "Tạo tài khoản"
+# Lần gọi đầu Render có thể mất ~50 giây để thức dậy
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 90000

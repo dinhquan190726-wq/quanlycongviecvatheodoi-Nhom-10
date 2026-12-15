@@ -1,0 +1,23 @@
+# TC-UI-16: Đăng ký 2 lần cùng email -> "Email đã tồn tại"
+appId: com.nhom.qlcv
+name: TC-UI-16 Đăng ký email đã tồn tại
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "Đăng xuất"
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- tapOn: "Nguyễn Văn A"
+- inputText: "y"
+- tapOn: "ban@email.com"
+- inputText: ${output.email}
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Tạo tài khoản"
+- extendedWaitUntil:
+    visible: "Email đã tồn tại"
+    timeout: 30000
+- tapOn: "OK"

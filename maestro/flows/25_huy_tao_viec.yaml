@@ -1,0 +1,14 @@
+# TC-UI-25: Bấm "← Huỷ" ở form tạo -> quay về danh sách
+appId: com.nhom.qlcv
+name: TC-UI-25 Huỷ khi đang tạo việc
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "＋"
+- assertVisible: "Công việc mới"
+- tapOn: "← Huỷ"
+- assertVisible: "Xin chào, .*"
+- assertNotVisible: "Công việc mới"

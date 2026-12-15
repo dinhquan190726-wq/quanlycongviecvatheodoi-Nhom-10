@@ -1,0 +1,11 @@
+# TC-UI-15: Đăng ký vai trò Quản lý -> vào danh sách, hiển thị vai trò Quản lý
+appId: com.nhom.qlcv
+name: TC-UI-15 Đăng ký quản lý thành công
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Quan Ly"
+      ROLE: manager
+- assertVisible: "Quản lý"
+- assertNotVisible: "Thành viên nhóm"

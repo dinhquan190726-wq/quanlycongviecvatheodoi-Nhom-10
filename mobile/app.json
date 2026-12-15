@@ -1,13 +1,13 @@
 {
   "expo": {
-    "name": "Jira Mini",
+    "name": "QLCV",
     "slug": "jira-mini",
     "owner": "dinhquan190726s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "com.nhom.jiramini"
+      "package": "com.nhom.qlcv"
     },
     "extra": {
       "eas": {

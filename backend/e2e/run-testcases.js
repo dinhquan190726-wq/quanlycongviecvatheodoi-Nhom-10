@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), pg = require('pg');
 const app = require('../server');
 
 (async () => {
-  const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+  const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false } });
   await db.query(fs.readFileSync(path.join(__dirname, '../schema.sql'), 'utf8'));
   await db.query('TRUNCATE task_history, tasks, users RESTART IDENTITY CASCADE');
   const server = app.listen(0), url = `http://localhost:${server.address().port}`;
@@ -64,15 +64,78 @@ const app = require('../server');
   const done = await mk({ title: 'Đã xong', due_date: '2020-01-01' });
   await db.query("UPDATE tasks SET status='DONE' WHERE id=$1", [done.id]);
   await mk({ title: 'Tương lai', due_date: '2099-01-01' });
-  const list = (id, name, qs, ids) => tc(id, 'Lọc / quá hạn', name, 'GET /tasks?' + qs, `Trả về đúng việc số ${ids.join(', ') || '(rỗng)'}`, async () => {
-    const got = (await call('GET', '/tasks?' + qs, A.token)).d.map(x => x.id).sort();
-    return [String(got) === String(ids), 'Trả về: ' + (got.join(', ') || '(rỗng)')];
+  const list = (id, name, qs, titles) => tc(id, 'Lọc / quá hạn', name, 'GET /tasks?' + qs, `Chỉ trả về: ${titles.join(', ') || '(rỗng)'}`, async () => {
+    const got = (await call('GET', '/tasks?' + qs, A.token)).d.map(x => x.title).sort();
+    return [String(got) === String([...titles].sort()), 'Trả về: ' + (got.join(', ') || '(rỗng)')];
   });
-  await list('TC-LC-01', 'Quá hạn không gồm việc DONE', 'overdue=1', [late.id]);
-  await list('TC-LC-02', 'Kết hợp 4 điều kiện + từ khoá', 'status=TODO&priority=HIGH&assignee=me&overdue=1&q=' + encodeURIComponent('đăng nhập'), [late.id]);
+  await list('TC-LC-01', 'Quá hạn không gồm việc DONE', 'overdue=1', ['Lỗi đăng nhập']);
+  await list('TC-LC-02', 'Kết hợp 4 điều kiện + từ khoá', 'status=TODO&priority=HIGH&assignee=me&overdue=1&q=' + encodeURIComponent('đăng nhập'), ['Lỗi đăng nhập']);
   await list('TC-LC-03', 'Kết hợp không có kết quả', 'status=DONE&overdue=1', []);
 
-  fs.writeFileSync(path.join(__dirname, 'results.json'), JSON.stringify(out, null, 1));
+  // ====== 3. Bộ ca bổ sung (20 ca): kiểu dữ liệu, biên, phân quyền, lịch sử ======
+  const ymd = d => d.toISOString().slice(0, 10);
+  const day = off => ymd(new Date(Date.now() + off * 864e5));
+  const titles = async qs => (await call('GET', '/tasks?' + qs, M.token)).d.map(x => x.title);
+  const sub = (id, group, name, steps, want, req) => simple(id, group, name, steps, want, req);
+
+  // Kiểu dữ liệu sai -> phải là 400, không được 500
+  await sub('TC-IN-01', 'Kiểu dữ liệu', 'Đăng ký: mật khẩu là số', 'Gửi password = 123456 (kiểu số)', 400, () => call('POST', '/auth/register', null, { name: 'n', email: 'in1@t.vn', password: 123456, role: 'member' }));
+  await sub('TC-IN-02', 'Kiểu dữ liệu', 'Đăng ký: họ tên là số', 'Gửi name = 123 (kiểu số)', 400, () => call('POST', '/auth/register', null, { name: 123, email: 'in2@t.vn', password: '123456', role: 'member' }));
+  await sub('TC-IN-03', 'Kiểu dữ liệu', 'Đăng ký: email là mảng', 'Gửi email = ["in3@t.vn"]', 400, () => call('POST', '/auth/register', null, { name: 'n', email: ['in3@t.vn'], password: '123456', role: 'member' }));
+  await sub('TC-IN-04', 'Kiểu dữ liệu', 'Đăng nhập: mật khẩu là số', 'Đăng nhập an@t.vn với password = 123456 (kiểu số)', 400, () => call('POST', '/auth/login', null, { email: 'an@t.vn', password: 123456 }));
+  await sub('TC-IN-05', 'Kiểu dữ liệu', 'Tạo việc: tiêu đề là số', 'POST /tasks với title = 123', 400, () => call('POST', '/tasks', M.token, { title: 123 }));
+  const tIn = await mk({ title: 'Việc kiểu dữ liệu' });
+  await sub('TC-IN-06', 'Kiểu dữ liệu', 'Sửa việc: tiêu đề là số', 'PATCH title = 123', 400, () => call('PATCH', `/tasks/${tIn.id}`, M.token, { title: 123 }));
+  await sub('TC-IN-07', 'Kiểu dữ liệu', 'Lọc theo trạng thái không có thật', 'GET /tasks?status=ABC', 400, () => call('GET', '/tasks?status=ABC', M.token));
+  await sub('TC-IN-08', 'Kiểu dữ liệu', 'Lọc theo ưu tiên không có thật', 'GET /tasks?priority=ABC', 400, () => call('GET', '/tasks?priority=ABC', M.token));
+  await tc('TC-IN-09', 'Kiểu dữ liệu', 'Tạo việc không chọn ưu tiên', 'POST /tasks không có priority', 'HTTP 201, priority = MEDIUM', async () => {
+    const r = await call('POST', '/tasks', M.token, { title: 'Mặc định ưu tiên' });
+    return [r.s === 201 && r.d.priority === 'MEDIUM', `HTTP ${r.s}, priority = ${r.d.priority}`];
+  });
+  await sub('TC-IN-10', 'Kiểu dữ liệu', 'Sửa việc với nội dung rỗng', 'PATCH {} (không trường nào)', 400, () => call('PATCH', `/tasks/${tIn.id}`, M.token, {}));
+  await sub('TC-IN-11', 'Kiểu dữ liệu', 'Chuyển trạng thái thiếu trường "to"', 'POST /tasks/:id/transition với {}', 400, () => call('POST', `/tasks/${tIn.id}/transition`, M.token, {}));
+
+  // Tài khoản
+  await sub('TC-AU-06', 'Tài khoản', 'Email trùng khác chữ hoa/thường', 'Đăng ký lại "AN@T.VN"', 409, () => call('POST', '/auth/register', null, { name: 'x', email: 'AN@T.VN', password: '123456', role: 'member' }));
+  await sub('TC-AU-07', 'Tài khoản', 'Vai trò không hợp lệ', 'Đăng ký với role = admin', 400, () => call('POST', '/auth/register', null, { name: 'x', email: 'au7@t.vn', password: '123456', role: 'admin' }));
+  await sub('TC-AU-08', 'Tài khoản', 'Token giả', 'GET /tasks với "Bearer abc.def.ghi"', 401, () => call('GET', '/tasks', 'abc.def.ghi'));
+
+  // Phân quyền
+  await tc('TC-PQ-06', 'Phân quyền', 'Thành viên tạo việc, cố gán cho người khác', 'An tạo việc kèm assignee_id của Bình', 'HTTP 201, người thực hiện = An (bỏ qua assignee_id)', async () => {
+    const r = await call('POST', '/tasks', A.token, { title: 'An tự gán', assignee_id: B.user.id });
+    return [r.s === 201 && r.d.assignee_id === A.user.id, `HTTP ${r.s}, assignee_id = ${r.d.assignee_id}`];
+  });
+  const tm = await mk({ title: 'Quản lý giao cho An' });
+  await sub('TC-PQ-07', 'Phân quyền', 'Thành viên chuyển việc được giao', 'Quản lý giao việc cho An; An chuyển TODO → IN_PROGRESS', 200, () => call('POST', `/tasks/${tm.id}/transition`, A.token, { to: 'IN_PROGRESS' }));
+
+  // Biên "quá hạn": hạn = hôm nay không quá hạn; hạn = hôm qua là quá hạn
+  await mk({ title: 'Han hom nay', due_date: day(0) });
+  await mk({ title: 'Han hom qua', due_date: day(-1) });
+  await tc('TC-LC-04', 'Lọc / quá hạn', 'Biên: hạn = hôm nay không quá hạn', 'Tạo việc hạn hôm nay; GET /tasks?overdue=1&q=Han hom nay', 'Không có việc nào', async () => {
+    const g = await titles('overdue=1&q=' + encodeURIComponent('Han hom nay'));
+    return [g.length === 0, 'Trả về: ' + (g.join(', ') || '(rỗng)')];
+  });
+  await tc('TC-LC-05', 'Lọc / quá hạn', 'Biên: hạn = hôm qua là quá hạn', 'Tạo việc hạn hôm qua; GET /tasks?overdue=1&q=Han hom qua', 'Trả về đúng việc "Han hom qua"', async () => {
+    const g = await titles('overdue=1&q=' + encodeURIComponent('Han hom qua'));
+    return [String(g) === 'Han hom qua', 'Trả về: ' + (g.join(', ') || '(rỗng)')];
+  });
+
+  // Lịch sử
+  await tc('TC-LS-01', 'Lịch sử', 'Ghi lịch sử mỗi lần chuyển trạng thái', 'Chuyển TODO → IN_PROGRESS; GET /tasks/:id', 'history có đúng 1 dòng TODO → IN_PROGRESS', async () => {
+    const t2 = await mk({ title: 'Việc lịch sử' });
+    await call('POST', `/tasks/${t2.id}/transition`, M.token, { to: 'IN_PROGRESS' });
+    const h = (await call('GET', `/tasks/${t2.id}`, M.token)).d.history || [];
+    return [h.length === 1 && h[0].from_status === 'TODO' && h[0].to_status === 'IN_PROGRESS', `history: ${h.map(x => x.from_status + '→' + x.to_status).join('; ') || '(rỗng)'}`];
+  });
+
+  // Bảo mật cơ bản
+  await tc('TC-ER-04', 'Lỗi đầu vào', 'Chèn SQL vào ô tìm kiếm', "GET /tasks?q=' OR '1'='1", 'HTTP 200, không có việc nào, bảng tasks còn nguyên', async () => {
+    const r = await call('GET', '/tasks?q=' + encodeURIComponent("' OR '1'='1"), M.token);
+    const all = await call('GET', '/tasks', M.token);
+    return [r.s === 200 && r.d.length === 0 && all.d.length > 0, `HTTP ${r.s}, kết quả ${Array.isArray(r.d) ? r.d.length : '?'}, tổng việc ${Array.isArray(all.d) ? all.d.length : '?'}`];
+  });
+
+  fs.writeFileSync(process.env.RESULT_FILE || path.join(__dirname, 'results.json'), JSON.stringify(out, null, 1));
   console.log(`Tổng ${out.length} | Pass ${out.filter(x => x.result === 'Pass').length} | Fail ${out.filter(x => x.result === 'Fail').length}`);
   out.filter(x => x.result === 'Fail').forEach(x => console.log(x.id, x.name, '| mong đợi', x.expected, '| thực tế', x.actual));
   server.close(); await db.end(); process.exit(0);

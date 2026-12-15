@@ -1,0 +1,11 @@
+# TC-UI-14: Đăng ký vai trò Thành viên -> vào danh sách, hiển thị "Thành viên nhóm"
+appId: com.nhom.qlcv
+name: TC-UI-14 Đăng ký thành viên thành công
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- assertVisible: "Thành viên nhóm"
+- assertVisible: "Xin chào, Thanh Vien"
