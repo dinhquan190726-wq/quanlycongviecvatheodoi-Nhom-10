@@ -1,0 +1,24 @@
+# TC-UI-27: Thành viên không thấy "Xoá công việc"; quản lý thấy
+appId: com.nhom.qlcv
+name: TC-UI-27 Nút Xoá chỉ có với quản lý
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- runFlow: ../subflows/open_task.yaml
+- assertNotVisible: "Xoá công việc"
+- runFlow: ../subflows/login_manager.yaml
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- runFlow: ../subflows/open_task.yaml
+- scrollUntilVisible:
+    element: "Xoá công việc"
+- assertVisible: "Xoá công việc"

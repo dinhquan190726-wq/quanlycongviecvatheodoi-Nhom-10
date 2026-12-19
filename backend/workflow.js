@@ -24,4 +24,4 @@ function isOverdue(task, now = new Date()) {
   return task.status !== 'DONE' && !!task.due_date && task.due_date < today(now);
 }
 
-module.exports = { STATUSES, PRIORITIES, TRANSITIONS, checkTransition, isOverdue };
+module.exports = { STATUSES, PRIORITIES, TRANSITIONS, checkTransition, isOverdue, today };

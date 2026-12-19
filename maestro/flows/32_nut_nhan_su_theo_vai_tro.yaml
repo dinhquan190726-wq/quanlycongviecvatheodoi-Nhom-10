@@ -1,0 +1,19 @@
+# TC-UI-32: Chỉ quản lý có nút Nhân sự; màn hình Nhân sự liệt kê tài khoản và nút Khoá / Nâng quyền
+appId: com.nhom.qlcv
+name: TC-UI-32 Màn hình Nhân sự chỉ dành cho quản lý
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+- assertNotVisible: "👥 Nhân sự"
+- runFlow: ../subflows/login_manager.yaml
+- tapOn: "👥 Nhân sự"
+- extendedWaitUntil:
+    visible: "Nhân sự"
+    timeout: 20000
+- assertVisible: ".*\\(bạn\\)"
+- assertVisible: "Khoá"
+- assertVisible: "Nâng lên quản lý"
+- tapOn: "← Quay lại"
+- assertVisible: "Xin chào, .*"

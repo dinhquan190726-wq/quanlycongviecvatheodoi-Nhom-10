@@ -1,0 +1,20 @@
+# TC-UI-29: Việc quản lý tạo chưa gán: có khi lọc Chưa gán, không có khi lọc Của tôi
+appId: com.nhom.qlcv
+name: TC-UI-29 Lọc "Chưa gán" và "Của tôi"
+---
+- runFlow: ../subflows/login_manager.yaml
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- tapOn: "Chưa gán"
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: ${output.title}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*${output.title}.*"
+    timeout: 20000
+- tapOn: "Của tôi"
+- extendedWaitUntil:
+    visible: "Không có công việc nào phù hợp"
+    timeout: 20000

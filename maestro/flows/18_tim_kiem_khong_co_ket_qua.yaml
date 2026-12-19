@@ -1,0 +1,15 @@
+# TC-UI-18: Gõ từ khoá không tồn tại -> "Không có công việc nào phù hợp"
+appId: com.nhom.qlcv
+name: TC-UI-18 Tìm kiếm không có kết quả
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: "zzzqqq999"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Không có công việc nào phù hợp"
+    timeout: 20000

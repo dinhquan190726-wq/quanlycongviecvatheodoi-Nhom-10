@@ -1,0 +1,18 @@
+# Tạo công việc mới từ màn hình danh sách. Tiêu đề duy nhất lưu vào output.title
+# Tham số: PRIORITY = HIGH | MEDIUM
+appId: com.nhom.qlcv
+---
+- evalScript: ${output.title = 'KT' + Date.now()}
+- tapOn: "＋"
+- runFlow:
+    when:
+      true: ${PRIORITY == 'HIGH'}
+    commands:
+      - tapOn: "Cao"
+- tapOn: "VD: Lỗi không đăng nhập được"
+- inputText: ${output.title}
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 30000

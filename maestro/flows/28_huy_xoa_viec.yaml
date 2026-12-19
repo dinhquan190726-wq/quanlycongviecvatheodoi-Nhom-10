@@ -1,0 +1,24 @@
+# TC-UI-28: Quản lý mở hộp thoại xoá rồi chọn Huỷ -> việc vẫn còn
+appId: com.nhom.qlcv
+name: TC-UI-28 Huỷ xoá công việc
+---
+- runFlow: ../subflows/login_manager.yaml
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- runFlow: ../subflows/open_task.yaml
+- scrollUntilVisible:
+    element: "Xoá công việc"
+- tapOn: "Xoá công việc"
+- assertVisible: "Hành động này không thể hoàn tác."
+- tapOn: "(?i)huỷ"
+- assertNotVisible: "Hành động này không thể hoàn tác."
+- assertVisible: "← Quay lại"
+- tapOn: "← Quay lại"
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: ${output.title}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*${output.title}.*"
+    timeout: 20000

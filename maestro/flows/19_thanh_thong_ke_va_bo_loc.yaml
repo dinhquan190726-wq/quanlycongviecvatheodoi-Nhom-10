@@ -1,0 +1,17 @@
+# TC-UI-19: Danh sách có 5 ô thống kê và các nút lọc
+appId: com.nhom.qlcv
+name: TC-UI-19 Thanh thống kê và bộ lọc hiển thị đủ
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- assertVisible: "Cần làm"
+- assertVisible: "Đang làm"
+- assertVisible: "Chờ duyệt"
+- assertVisible: "Hoàn thành"
+- assertVisible: "Quá hạn"
+- assertVisible: "Của tôi"
+- assertVisible: "Chưa gán"
+- assertVisible: "Ưu tiên cao"

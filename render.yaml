@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: jira-mini-api
+    name: qlcv-api
     runtime: node
     plan: free
     rootDir: backend

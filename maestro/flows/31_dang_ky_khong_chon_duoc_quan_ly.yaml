@@ -1,0 +1,15 @@
+# TC-UI-31: Màn hình đăng ký không có lựa chọn vai trò Quản lý; tài khoản mới là Thành viên
+appId: com.nhom.qlcv
+name: TC-UI-31 Đăng ký không chọn được vai trò quản lý
+---
+- launchApp:
+    clearState: true
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- assertNotVisible: "Quản lý"
+- assertNotVisible: "Vai trò"
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+- assertVisible: "Thành viên nhóm"
+- assertNotVisible: "👥 Nhân sự"

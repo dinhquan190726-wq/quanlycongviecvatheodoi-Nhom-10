@@ -1,0 +1,8 @@
+# TC-UI-15: Tài khoản quản lý cấp sẵn đăng nhập -> hiển thị vai trò Quản lý (đăng ký công khai không còn tạo được quản lý)
+appId: com.nhom.qlcv
+name: TC-UI-15 Quản lý đăng nhập đúng vai trò
+---
+- runFlow: ../subflows/login_manager.yaml
+- assertVisible: "Quản lý"
+- assertNotVisible: "Thành viên nhóm"
+- assertVisible: "👥 Nhân sự"

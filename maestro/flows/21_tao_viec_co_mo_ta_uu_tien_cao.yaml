@@ -1,0 +1,24 @@
+# TC-UI-21: Chi tiết hiển thị đúng mô tả và "Ưu tiên: Cao"
+appId: com.nhom.qlcv
+name: TC-UI-21 Tạo việc có mô tả và ưu tiên Cao
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- evalScript: ${output.title = 'KT' + Date.now()}
+- tapOn: "＋"
+- tapOn: "Cao"
+- tapOn: "VD: Lỗi không đăng nhập được"
+- inputText: ${output.title}
+- tapOn: "Chi tiết công việc / các bước tái hiện lỗi"
+- inputText: "Mo ta thu nghiem"
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 20000
+- runFlow: ../subflows/open_task.yaml
+- assertVisible: "Ưu tiên: Cao"
+- assertVisible: "Mo ta thu nghiem"

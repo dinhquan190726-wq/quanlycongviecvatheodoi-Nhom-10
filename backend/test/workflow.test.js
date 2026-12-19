@@ -52,3 +52,29 @@ test('lọc kết hợp nhiều điều kiện', () => {
   assert.equal(buildTaskQuery({}).values.length, 0);
   assert.ok(buildTaskQuery({ assignee: 'none' }).text.includes('assignee_id IS NULL'));
 });
+
+const { canSee, SORTS } = require('../query');
+
+test('thành viên chỉ thấy việc được giao hoặc do mình tạo', () => {
+  const { text, values } = buildTaskQuery({ status: 'TODO' }, 7, 'member');
+  assert.deepEqual(values, [7, 'TODO']);
+  assert.ok(text.includes('(t.assignee_id = $1 OR t.created_by = $1)'));
+  assert.ok(text.includes('t.status = $2'));
+  const m = buildTaskQuery({ status: 'TODO' }, 7, 'manager');
+  assert.deepEqual(m.values, ['TODO']);
+  assert.ok(!m.text.includes('created_by = $'));
+});
+
+test('canSee: quản lý xem tất cả, thành viên chỉ việc của mình', () => {
+  const t = { assignee_id: 2, created_by: 1 };
+  assert.equal(canSee(t, { id: 9, role: 'manager' }), true);
+  assert.equal(canSee(t, { id: 2, role: 'member' }), true);
+  assert.equal(canSee(t, { id: 1, role: 'member' }), true);
+  assert.equal(canSee(t, { id: 3, role: 'member' }), false);
+});
+
+test('sắp xếp: chỉ nhận giá trị trong danh sách, không nối chuỗi từ người dùng', () => {
+  assert.deepEqual(Object.keys(SORTS).sort(), ['due', 'newest', 'priority']);
+  assert.ok(buildTaskQuery({ sort: 'due' }).text.endsWith('ORDER BY ' + SORTS.due));
+  assert.throws(() => buildTaskQuery({ sort: 't.id; DROP TABLE tasks' }));
+});

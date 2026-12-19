@@ -1,0 +1,14 @@
+# TC-UI-11: Mở app lần đầu thấy tên QLCV, ô email, mật khẩu, nút Đăng nhập
+appId: com.nhom.qlcv
+name: TC-UI-11 Màn hình đăng nhập hiển thị đúng
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "QLCV"
+    timeout: 20000
+- assertVisible: ".*theo dõi lỗi.*"
+- assertVisible: "Email"
+- assertVisible: "Mật khẩu"
+- assertVisible: "Đăng nhập"
+- assertVisible: "Chưa có tài khoản.*Đăng ký"

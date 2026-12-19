@@ -1,0 +1,15 @@
+# Đăng nhập bằng tài khoản quản lý cấp sẵn (tạo bằng: cd backend && npm run seed-manager -- quanly@t.vn 123456 "Quan Ly").
+# Đăng ký công khai không còn tạo được quản lý nên các kịch bản cần quyền quản lý dùng tài khoản này.
+appId: com.nhom.qlcv
+---
+- launchApp:
+    clearState: true
+- tapOn: "ban@email.com"
+- inputText: "quanly@t.vn"
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Đăng nhập"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 90000

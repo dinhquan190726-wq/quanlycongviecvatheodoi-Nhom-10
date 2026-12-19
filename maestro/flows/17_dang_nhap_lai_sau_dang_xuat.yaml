@@ -1,0 +1,23 @@
+# TC-UI-17: Đăng ký -> Đăng xuất -> Đăng nhập đúng -> vào danh sách
+appId: com.nhom.qlcv
+name: TC-UI-17 Đăng nhập lại bằng tài khoản vừa tạo
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "Đăng xuất"
+- extendedWaitUntil:
+    visible: "Chưa có tài khoản.*Đăng ký"
+    timeout: 10000
+- tapOn: "ban@email.com"
+- inputText: ${output.email}
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Đăng nhập"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 20000
+- assertVisible: "Xin chào, Thanh Vien"

@@ -1,0 +1,19 @@
+# Phiên đăng nhập được lưu (AsyncStorage): mở lại app vẫn đăng nhập; Đăng xuất thì xoá phiên.
+appId: com.nhom.qlcv
+name: TC-UI-10 Giữ phiên đăng nhập và đăng xuất
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 20000
+- tapOn: "Đăng xuất"
+- assertVisible: "Chưa có tài khoản.*Đăng ký"
+- stopApp
+- launchApp
+- assertVisible: "Chưa có tài khoản.*Đăng ký"

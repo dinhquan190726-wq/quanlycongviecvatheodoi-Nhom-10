@@ -1,0 +1,19 @@
+# TC-AU-04 (giá trị biên): mật khẩu 5 ký tự bị từ chối
+appId: com.nhom.qlcv
+name: TC-UI-03 (TC-AU-04) Đăng ký mật khẩu 5 ký tự
+---
+- launchApp:
+    clearState: true
+- tapOn: "Chưa có tài khoản.*Đăng ký"
+- tapOn: "Nguyễn Văn A"
+- inputText: "x"
+- tapOn: "ban@email.com"
+- inputText: "x5@t.vn"
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "12345"
+- hideKeyboard
+- tapOn: "Tạo tài khoản"
+- extendedWaitUntil:
+    visible: ".*Nhập đủ tên.*"
+    timeout: 90000
+- tapOn: "OK"

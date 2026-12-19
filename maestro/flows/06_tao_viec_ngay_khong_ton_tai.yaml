@@ -1,0 +1,20 @@
+# TC-CR-02: Ngày 2026-02-30 đúng dạng nhưng không tồn tại -> server phải trả lỗi 400
+appId: com.nhom.qlcv
+name: TC-UI-06 (TC-CR-02) Tạo việc ngày không tồn tại
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "＋"
+- tapOn: "VD: Lỗi không đăng nhập được"
+- inputText: "Viec ngay 30 thang 2"
+- tapOn: "2026-12-31"
+- inputText: "2026-02-30"
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "Hạn phải là ngày hợp lệ.*"
+    timeout: 30000
+- tapOn: "OK"

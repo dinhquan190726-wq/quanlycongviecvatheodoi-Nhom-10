@@ -1,0 +1,33 @@
+# TC-UI-33: Quản lý giao việc cho thành viên -> thành viên thấy thông báo "giao cho bạn việc ..."
+# Cần tài khoản thành viên cố định tv@t.vn / 123456 tên "TV Thong Bao" (đăng ký một lần trên app trước khi chạy; tên phải duy nhất để chọn đúng người).
+appId: com.nhom.qlcv
+name: TC-UI-33 Thông báo khi được giao việc
+---
+- runFlow: ../subflows/login_manager.yaml
+- evalScript: ${output.title = 'TB' + Date.now()}
+- tapOn: "＋"
+- tapOn: "VD: Lỗi không đăng nhập được"
+- inputText: ${output.title}
+- hideKeyboard
+- scrollUntilVisible:
+    element: "TV Thong Bao"
+- tapOn: "TV Thong Bao"
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 30000
+- launchApp:
+    clearState: true
+- tapOn: "ban@email.com"
+- inputText: "tv@t.vn"
+- tapOn: "Tối thiểu 6 ký tự"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Đăng nhập"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 90000
+- tapOn: "🔔.*"
+- extendedWaitUntil:
+    visible: ".*giao cho bạn việc.*${output.title}.*"
+    timeout: 20000

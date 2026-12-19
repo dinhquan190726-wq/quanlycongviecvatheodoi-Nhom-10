@@ -1,0 +1,35 @@
+# TC-ST: Thành viên theo bảng workflow. TODO không nhảy thẳng IN_REVIEW; không được đóng việc (DONE) và không có nút Xoá.
+appId: com.nhom.qlcv
+name: TC-UI-07 (TC-ST) Thành viên chuyển trạng thái
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- runFlow: ../subflows/open_task.yaml
+# TODO: chỉ được sang IN_PROGRESS
+- assertVisible: "→ Đang làm"
+- assertNotVisible: "→ Chờ duyệt"
+- assertNotVisible: "→ Hoàn thành"
+- tapOn: "→ Đang làm"
+# IN_PROGRESS: được về TODO hoặc sang IN_REVIEW
+- extendedWaitUntil:
+    visible: "→ Chờ duyệt"
+    timeout: 20000
+- assertVisible: "→ Cần làm"
+- assertNotVisible: "→ Hoàn thành"
+- tapOn: "→ Chờ duyệt"
+# IN_REVIEW: thành viên chỉ được lùi về IN_PROGRESS, không được DONE
+- extendedWaitUntil:
+    visible: "→ Đang làm"
+    timeout: 20000
+- assertNotVisible: "→ Hoàn thành"
+- assertNotVisible: "Xoá công việc"
+# Lịch sử đã ghi lại
+- assertVisible: ".*Cần làm → Đang làm.*"
+- assertVisible: ".*Đang làm → Chờ duyệt.*"

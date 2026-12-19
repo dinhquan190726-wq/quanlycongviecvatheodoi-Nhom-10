@@ -1,0 +1,17 @@
+# TC-UI-23: Quản lý thấy "Gán cho" + "Chưa gán"; thành viên không thấy
+appId: com.nhom.qlcv
+name: TC-UI-23 Chỉ quản lý thấy mục "Gán cho"
+---
+- runFlow: ../subflows/login_manager.yaml
+- tapOn: "＋"
+- assertVisible: "Gán cho"
+- assertVisible: "Chưa gán"
+- tapOn: "← Huỷ"
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+      ROLE: member
+- tapOn: "＋"
+- assertVisible: "Công việc mới"
+- assertNotVisible: "Gán cho"

@@ -7,6 +7,9 @@ import { api, setToken } from './src/api';
 const C = { bg: '#F4F6FA', card: '#FFFFFF', primary: '#2563EB', text: '#0F172A', sub: '#64748B', border: '#E2E8F0', danger: '#DC2626' };
 const ST = { TODO: { l: 'Cần làm', c: '#64748B' }, IN_PROGRESS: { l: 'Đang làm', c: '#2563EB' }, IN_REVIEW: { l: 'Chờ duyệt', c: '#D97706' }, DONE: { l: 'Hoàn thành', c: '#16A34A' } };
 const PR = { LOW: { l: 'Thấp', c: '#16A34A' }, MEDIUM: { l: 'Trung bình', c: '#D97706' }, HIGH: { l: 'Cao', c: '#DC2626' } };
+const FIELD = { title: 'Tiêu đề', description: 'Mô tả', priority: 'Mức ưu tiên', due_date: 'Hạn', assignee: 'Người thực hiện' };
+const showVal = (f, v) => (v == null || v === '' ? (f === 'assignee' ? 'Chưa gán' : f === 'due_date' ? 'Không có hạn' : '(trống)')
+  : f === 'priority' ? (PR[v]?.l || v) : f === 'due_date' ? v.split('-').reverse().join('/') : v);
 const fmt = d => (d ? d.split('-').reverse().join('/') : 'Không có hạn');
 
 /* ---------- UI nhỏ dùng chung ---------- */
@@ -34,12 +37,12 @@ const Field = ({ label, ...p }) => (
 /* ---------- Đăng nhập / Đăng ký ---------- */
 function LoginScreen({ onAuth }) {
   const [reg, setReg] = useState(false);
-  const [f, setF] = useState({ name: '', email: '', password: '', role: 'member' });
+  const [f, setF] = useState({ name: '', email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const set = k => v => setF({ ...f, [k]: v });
   const submit = async () => {
     setBusy(true);
-    try { onAuth(await api(reg ? '/auth/register' : '/auth/login', { method: 'POST', body: f })); }
+    try { onAuth(await api(reg ? '/auth/register' : '/auth/login', { method: 'POST', body: reg ? f : { email: f.email, password: f.password } })); }
     catch (e) { Alert.alert('Lỗi', e.message); }
     setBusy(false);
   };
@@ -47,19 +50,13 @@ function LoginScreen({ onAuth }) {
     <SafeAreaView style={[s.root, { justifyContent: 'center' }]}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 24 }} keyboardShouldPersistTaps="handled">
-          <Text style={s.logo}>Jira Mini</Text>
+          <Text style={s.logo}>QLCV</Text>
           <Text style={[s.sub, { marginBottom: 24 }]}>Quản lý công việc & theo dõi lỗi cho nhóm</Text>
           <View style={s.card}>
             {reg && <Field label="Họ tên" value={f.name} onChangeText={set('name')} placeholder="Nguyễn Văn A" />}
             <Field label="Email" value={f.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" placeholder="ban@email.com" />
             <Field label="Mật khẩu" value={f.password} onChangeText={set('password')} secureTextEntry placeholder="Tối thiểu 6 ký tự" />
-            {reg && (<>
-              <Text style={s.label}>Vai trò</Text>
-              <View style={s.row}>
-                <Chip label="Thành viên" active={f.role === 'member'} onPress={() => set('role')('member')} />
-                <Chip label="Quản lý" active={f.role === 'manager'} onPress={() => set('role')('manager')} />
-              </View>
-            </>)}
+            {reg && <Text style={s.sub}>Tài khoản mới có vai trò Thành viên. Quản lý sẽ cấp quyền quản lý khi cần.</Text>}
             <Btn label={busy ? 'Đang xử lý…' : reg ? 'Tạo tài khoản' : 'Đăng nhập'} onPress={submit} disabled={busy} style={{ marginTop: 16 }} />
             {busy && <Text style={[s.sub, { textAlign: 'center', marginTop: 10 }]}>Lần đầu máy chủ có thể mất ~1 phút để khởi động…</Text>}
           </View>
@@ -73,11 +70,12 @@ function LoginScreen({ onAuth }) {
 }
 
 /* ---------- Danh sách + lọc + tìm kiếm ---------- */
-function ListScreen({ user, onOpen, onNew, onLogout }) {
+function ListScreen({ user, onOpen, onNew, onLogout, onNotif, onUsers }) {
   const [tasks, setTasks] = useState([]);
   const [stats, setStats] = useState({});
   const [q, setQ] = useState('');
-  const [fl, setFl] = useState({ status: '', assignee: '', priority: '', overdue: false });
+  const [fl, setFl] = useState({ status: '', assignee: '', priority: '', overdue: false, sort: '' });
+  const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const toggle = (k, v) => setFl(p => ({ ...p, [k]: p[k] === v ? (typeof v === 'boolean' ? false : '') : v }));
 
@@ -88,9 +86,10 @@ function ListScreen({ user, onOpen, onNew, onLogout }) {
     if (fl.assignee) p.set('assignee', fl.assignee);
     if (fl.priority) p.set('priority', fl.priority);
     if (fl.overdue) p.set('overdue', '1');
+    if (fl.sort) p.set('sort', fl.sort);
     try {
-      const [t, st] = await Promise.all([api('/tasks?' + p.toString()), api('/stats')]);
-      setTasks(t); setStats(st);
+      const [t, st, nt] = await Promise.all([api('/tasks?' + p.toString()), api('/stats'), api('/notifications').catch(() => ({ unread: 0 }))]);
+      setTasks(t); setStats(st); setUnread(nt.unread);
     } catch (e) { Alert.alert('Lỗi', e.message); }
     setLoading(false);
   }, [q, fl]);
@@ -104,7 +103,11 @@ function ListScreen({ user, onOpen, onNew, onLogout }) {
           <Text style={s.hTitle}>Xin chào, {user.name}</Text>
           <Text style={s.sub}>{user.role === 'manager' ? 'Quản lý' : 'Thành viên nhóm'}</Text>
         </View>
-        <TouchableOpacity onPress={onLogout}><Text style={{ color: C.danger, fontWeight: '600' }}>Đăng xuất</Text></TouchableOpacity>
+        <View style={[s.row, { gap: 14 }]}>
+          {user.role === 'manager' && <TouchableOpacity onPress={onUsers}><Text style={{ color: C.primary, fontWeight: '600' }}>👥 Nhân sự</Text></TouchableOpacity>}
+          <TouchableOpacity onPress={onNotif}><Text style={{ color: C.primary, fontWeight: '600' }}>🔔{unread > 0 ? ` ${unread}` : ''}</Text></TouchableOpacity>
+          <TouchableOpacity onPress={onLogout}><Text style={{ color: C.danger, fontWeight: '600' }}>Đăng xuất</Text></TouchableOpacity>
+        </View>
       </View>
 
       <View style={[s.row, { paddingHorizontal: 16, gap: 8 }]}>
@@ -126,6 +129,8 @@ function ListScreen({ user, onOpen, onNew, onLogout }) {
           <Chip label="Chưa gán" active={fl.assignee === 'none'} onPress={() => toggle('assignee', 'none')} />
           <Chip label="Ưu tiên cao" color={C.danger} active={fl.priority === 'HIGH'} onPress={() => toggle('priority', 'HIGH')} />
           <Chip label="Quá hạn" color={C.danger} active={fl.overdue} onPress={() => toggle('overdue', true)} />
+          <Chip label="Xếp theo hạn" active={fl.sort === 'due'} onPress={() => toggle('sort', 'due')} />
+          <Chip label="Xếp theo ưu tiên" active={fl.sort === 'priority'} onPress={() => toggle('sort', 'priority')} />
         </ScrollView>
       </View>
 
@@ -196,10 +201,12 @@ function DetailScreen({ id, user, onBack, onEdit }) {
           : <Text style={s.sub}>Bạn không có thao tác chuyển trạng thái nào cho việc này.</Text>}
 
         <Text style={s.section}>Lịch sử</Text>
-        {t.history.length === 0 && <Text style={s.sub}>Chưa có thay đổi trạng thái</Text>}
+        {t.history.length === 0 && <Text style={s.sub}>Chưa có thay đổi nào</Text>}
         {t.history.map(h => (
           <View key={h.id} style={[s.card, { marginBottom: 8, padding: 12 }]}>
-            <Text style={s.body}>{ST[h.from_status]?.l} → <Text style={{ fontWeight: '700' }}>{ST[h.to_status]?.l}</Text></Text>
+            {h.field
+              ? <Text style={s.body} numberOfLines={3}>Sửa {FIELD[h.field] || h.field}: {showVal(h.field, h.old_value)} → <Text style={{ fontWeight: '700' }}>{showVal(h.field, h.new_value)}</Text></Text>
+              : <Text style={s.body}>{ST[h.from_status]?.l} → <Text style={{ fontWeight: '700' }}>{ST[h.to_status]?.l}</Text></Text>}
             <Text style={s.sub}>{h.user_name || 'Ẩn danh'} · {new Date(h.created_at).toLocaleString('vi-VN')}</Text>
           </View>
         ))}
@@ -242,13 +249,75 @@ function FormScreen({ task, user, onBack, onDone }) {
             <Text style={s.label}>Gán cho</Text>
             <View style={s.row}>
               <Chip label="Chưa gán" active={!f.assignee_id} onPress={() => set('assignee_id')(null)} />
-              {users.map(u => <Chip key={u.id} label={u.name} active={f.assignee_id === u.id} onPress={() => set('assignee_id')(u.id)} />)}
+              {users.filter(u => u.active).map(u => <Chip key={u.id} label={u.name} active={f.assignee_id === u.id} onPress={() => set('assignee_id')(u.id)} />)}
             </View>
           </>)}
           {!isM && !task && <Text style={s.sub}>Việc bạn tạo sẽ được tự gán cho bạn.</Text>}
         </View>
         <Btn label={busy ? 'Đang lưu…' : 'Lưu'} onPress={save} disabled={busy} style={{ marginTop: 16 }} />
       </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/* ---------- Thông báo ---------- */
+const NT = { ASSIGNED: '📌', STATUS: '🔄', DUE_SOON: '⏰' };
+function NotifScreen({ onBack, onOpen }) {
+  const [d, setD] = useState(null);
+  const load = useCallback(async () => { try { setD(await api('/notifications')); } catch (e) { Alert.alert('Lỗi', e.message); } }, []);
+  useEffect(() => { load(); }, [load]);
+  const readAll = async () => { try { await api('/notifications/read-all', { method: 'POST' }); load(); } catch (e) { Alert.alert('Lỗi', e.message); } };
+  const open = async n => { try { if (!n.read) await api(`/notifications/${n.id}/read`, { method: 'POST' }); } catch {} onOpen(n.task_id); };
+  return (
+    <SafeAreaView style={s.root}>
+      <View style={s.header}><TouchableOpacity onPress={onBack}><Text style={{ color: C.primary, fontWeight: '700' }}>← Quay lại</Text></TouchableOpacity>
+        <Text style={s.hTitle}>Thông báo</Text>
+        <TouchableOpacity onPress={readAll}><Text style={{ color: C.primary, fontWeight: '700' }}>Đọc hết</Text></TouchableOpacity></View>
+      {!d ? <ActivityIndicator style={{ marginTop: 40 }} color={C.primary} size="large" /> : (
+        <FlatList data={d.items} keyExtractor={n => String(n.id)} contentContainerStyle={{ padding: 16 }}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
+          ListEmptyComponent={<Text style={[s.sub, { textAlign: 'center', marginTop: 40 }]}>Chưa có thông báo nào</Text>}
+          renderItem={({ item: n }) => (
+            <TouchableOpacity style={[s.card, { marginBottom: 8, padding: 12 }, !n.read && { borderLeftWidth: 4, borderLeftColor: C.primary }]} onPress={() => open(n)}>
+              <Text style={[s.body, !n.read && { fontWeight: '700' }]}>{NT[n.type] || '•'} {n.message}</Text>
+              <Text style={s.sub}>{new Date(n.created_at).toLocaleString('vi-VN')}</Text>
+            </TouchableOpacity>
+          )} />
+      )}
+    </SafeAreaView>
+  );
+}
+
+/* ---------- Quản lý nhân sự (chỉ quản lý) ---------- */
+function UsersScreen({ me, onBack }) {
+  const [users, setUsers] = useState(null);
+  const load = useCallback(async () => { try { setUsers(await api('/users')); } catch (e) { Alert.alert('Lỗi', e.message); } }, []);
+  useEffect(() => { load(); }, [load]);
+  const patch = async (u, body) => { try { await api('/users/' + u.id, { method: 'PATCH', body }); load(); } catch (e) { Alert.alert('Lỗi', e.message); } };
+  const ask = (u, title, body) => Alert.alert(title, u.name + ' (' + u.email + ')', [{ text: 'Huỷ' }, { text: 'Đồng ý', onPress: () => patch(u, body) }]);
+  return (
+    <SafeAreaView style={s.root}>
+      <View style={s.header}><TouchableOpacity onPress={onBack}><Text style={{ color: C.primary, fontWeight: '700' }}>← Quay lại</Text></TouchableOpacity>
+        <Text style={s.hTitle}>Nhân sự</Text><View style={{ width: 60 }} /></View>
+      {!users ? <ActivityIndicator style={{ marginTop: 40 }} color={C.primary} size="large" /> : (
+        <FlatList data={users} keyExtractor={u => String(u.id)} contentContainerStyle={{ padding: 16 }}
+          renderItem={({ item: u }) => (
+            <View style={[s.card, { marginBottom: 10 }, !u.active && { opacity: 0.6 }]}>
+              <Text style={s.cTitle}>{u.name}{u.id === me.id ? ' (bạn)' : ''}</Text>
+              <Text style={s.sub}>{u.email}</Text>
+              <View style={[s.row, { marginTop: 8 }]}>
+                <Badge label={u.role === 'manager' ? 'Quản lý' : 'Thành viên'} color={u.role === 'manager' ? C.primary : C.sub} />
+                {!u.active && <Badge label="Đã khoá" color={C.danger} />}
+              </View>
+              {u.id !== me.id && (
+                <View style={[s.row, { marginTop: 10 }]}>
+                  <Btn outline label={u.role === 'manager' ? 'Hạ xuống thành viên' : 'Nâng lên quản lý'} onPress={() => ask(u, u.role === 'manager' ? 'Hạ xuống thành viên?' : 'Nâng lên quản lý?', { role: u.role === 'manager' ? 'member' : 'manager' })} />
+                  <Btn outline color={u.active ? C.danger : '#16A34A'} label={u.active ? 'Khoá' : 'Mở khoá'} onPress={() => ask(u, u.active ? 'Khoá tài khoản?' : 'Mở khoá tài khoản?', { active: !u.active })} />
+                </View>
+              )}
+            </View>
+          )} />
+      )}
     </SafeAreaView>
   );
 }
@@ -277,7 +346,10 @@ export default function App() {
   if (scr.name === 'detail') return <DetailScreen key={scr.id} id={scr.id} user={user} onBack={() => setScr({ name: 'list' })} onEdit={t => setScr({ name: 'form', task: t })} />;
   if (scr.name === 'form') return <FormScreen task={scr.task} user={user} onBack={() => setScr(scr.task ? { name: 'detail', id: scr.task.id } : { name: 'list' })}
     onDone={() => setScr(scr.task ? { name: 'detail', id: scr.task.id } : { name: 'list' })} />;
-  return <ListScreen user={user} onOpen={id => setScr({ name: 'detail', id })} onNew={() => setScr({ name: 'form' })} onLogout={logout} />;
+  if (scr.name === 'notif') return <NotifScreen onBack={() => setScr({ name: 'list' })} onOpen={id => setScr({ name: 'detail', id })} />;
+  if (scr.name === 'users') return <UsersScreen me={user} onBack={() => setScr({ name: 'list' })} />;
+  return <ListScreen user={user} onOpen={id => setScr({ name: 'detail', id })} onNew={() => setScr({ name: 'form' })} onLogout={logout}
+    onNotif={() => setScr({ name: 'notif' })} onUsers={() => setScr({ name: 'users' })} />;
 }
 
 const s = StyleSheet.create({

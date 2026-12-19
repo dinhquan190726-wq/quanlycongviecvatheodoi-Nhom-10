@@ -1,0 +1,13 @@
+# Tìm công việc theo output.title bằng ô tìm kiếm rồi mở chi tiết.
+appId: com.nhom.qlcv
+---
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: ${output.title}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*${output.title}.*"
+    timeout: 20000
+- tapOn: ".*${output.title}.*"
+- extendedWaitUntil:
+    visible: "Chuyển trạng thái"
+    timeout: 20000

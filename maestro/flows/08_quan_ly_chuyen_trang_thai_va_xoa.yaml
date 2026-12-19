@@ -1,0 +1,37 @@
+# Quản lý: đi hết TODO -> IN_PROGRESS -> IN_REVIEW -> DONE, mở lại, rồi xoá việc.
+appId: com.nhom.qlcv
+name: TC-UI-08 (TC-ST/PQ) Quản lý chuyển trạng thái và xoá việc
+---
+- runFlow: ../subflows/login_manager.yaml
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: HIGH
+- runFlow: ../subflows/open_task.yaml
+- tapOn: "→ Đang làm"
+- extendedWaitUntil:
+    visible: "→ Chờ duyệt"
+    timeout: 20000
+- tapOn: "→ Chờ duyệt"
+# Chỉ quản lý mới thấy nút Hoàn thành
+- extendedWaitUntil:
+    visible: "→ Hoàn thành"
+    timeout: 20000
+- tapOn: "→ Hoàn thành"
+# DONE: hết nút Hoàn thành, quản lý được mở lại
+- extendedWaitUntil:
+    visible: "→ Đang làm"
+    timeout: 20000
+- assertNotVisible: "→ Hoàn thành"
+# Xoá việc
+- scrollUntilVisible:
+    element: "Xoá công việc"
+- tapOn: "Xoá công việc"
+- tapOn: "Xoá"
+- extendedWaitUntil:
+    visible: "Xin chào, .*"
+    timeout: 20000
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: ${output.title}
+- hideKeyboard
+- assertVisible: "Không có công việc nào phù hợp"

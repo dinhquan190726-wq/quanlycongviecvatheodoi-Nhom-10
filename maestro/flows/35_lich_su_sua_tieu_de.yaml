@@ -1,0 +1,24 @@
+# TC-UI-35: Sửa tiêu đề rồi xem lịch sử có dòng "Sửa Tiêu đề: ... → ..."
+appId: com.nhom.qlcv
+name: TC-UI-35 Lịch sử ghi lại lần sửa tiêu đề
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- runFlow: ../subflows/open_task.yaml
+- tapOn: "Sửa"
+- tapOn: ".*${output.title}.*"
+- inputText: "X"
+- hideKeyboard
+- tapOn: "Lưu"
+- extendedWaitUntil:
+    visible: "Chuyển trạng thái"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Sửa Tiêu đề:.*"
+- assertVisible: "Sửa Tiêu đề:.*"

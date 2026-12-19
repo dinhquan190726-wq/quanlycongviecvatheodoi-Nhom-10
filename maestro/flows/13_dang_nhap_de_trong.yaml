@@ -1,0 +1,15 @@
+# TC-UI-13: Bấm Đăng nhập khi chưa nhập gì -> báo sai email hoặc mật khẩu
+appId: com.nhom.qlcv
+name: TC-UI-13 Đăng nhập để trống
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Đăng nhập"
+    timeout: 20000
+- tapOn: "Đăng nhập"
+- extendedWaitUntil:
+    visible: "Sai email hoặc mật khẩu"
+    timeout: 90000
+- tapOn: "OK"
+- assertVisible: "Chưa có tài khoản.*Đăng ký"

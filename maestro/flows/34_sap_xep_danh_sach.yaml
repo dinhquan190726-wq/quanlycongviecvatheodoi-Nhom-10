@@ -1,0 +1,13 @@
+# TC-UI-34: Có nút sắp xếp theo hạn / ưu tiên và bấm được
+appId: com.nhom.qlcv
+name: TC-UI-34 Sắp xếp danh sách
+---
+- runFlow:
+    file: ../subflows/register.yaml
+    env:
+      NAME: "Thanh Vien"
+- assertVisible: "Xếp theo hạn"
+- assertVisible: "Xếp theo ưu tiên"
+- tapOn: "Xếp theo hạn"
+- tapOn: "Xếp theo ưu tiên"
+- assertVisible: "Xin chào, .*"

@@ -1,0 +1,36 @@
+# TC-LC: Lọc "Ưu tiên cao" và tìm kiếm theo từ khoá
+appId: com.nhom.qlcv
+name: TC-UI-09 (TC-LC) Lọc và tìm kiếm
+---
+- runFlow: ../subflows/login_manager.yaml
+# Việc A: ưu tiên cao
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: HIGH
+- evalScript: ${output.titleA = output.title}
+# Việc B: ưu tiên trung bình
+- runFlow:
+    file: ../subflows/create_task.yaml
+    env:
+      PRIORITY: MEDIUM
+- evalScript: ${output.titleB = output.title}
+# Lọc ưu tiên cao: thấy A, không thấy B
+- tapOn: "Ưu tiên cao"
+- tapOn: "Tìm theo tiêu đề, mô tả…"
+- inputText: "KT"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*${output.titleA}.*"
+    timeout: 20000
+- assertNotVisible: ".*${output.titleB}.*"
+# Bỏ lọc, tìm theo tiêu đề B: thấy B, không thấy A
+- tapOn: "Ưu tiên cao"
+- tapOn: "KT"
+- eraseText: 10
+- inputText: ${output.titleB}
+- hideKeyboard
+- extendedWaitUntil:
+    visible: ".*${output.titleB}.*"
+    timeout: 20000
+- assertNotVisible: ".*${output.titleA}.*"
