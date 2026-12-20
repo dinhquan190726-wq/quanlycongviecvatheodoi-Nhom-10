@@ -1,0 +1,202 @@
+[
+  {
+    "zephyr_id": "TB-01",
+    "nodeid": "tests/test_tb_suite.py::test_tb01_notification_screen_ui",
+    "status": "Pass",
+    "duration_ms": 13186,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-01_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-02",
+    "nodeid": "tests/test_tb_suite.py::test_tb02_unread_badge_count_on_bell",
+    "status": "Fail",
+    "duration_ms": 31198,
+    "error": "Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception",
+    "screenshots": [
+      "results\\screenshots\\TB-02_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-03",
+    "nodeid": "tests/test_tb_suite.py::test_tb03_unread_and_read_notifications_display",
+    "status": "Fail",
+    "duration_ms": 53097,
+    "error": "Thiếu thông báo đã đọc/chưa đọc",
+    "screenshots": [
+      "results\\screenshots\\TB-03_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-04",
+    "nodeid": "tests/test_tb_suite.py::test_tb04_notification_icons_by_type",
+    "status": "Fail",
+    "duration_ms": 118959,
+    "error": "Không tìm thấy phần tử giao diện hoặc hết thời gian chờ ở bước: [TB-04] Biểu tượng theo loại thông báo (📌 giao việc, 🔄 đổi trạng thái).",
+    "screenshots": [
+      "results\\screenshots\\TB-04_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-05",
+    "nodeid": "tests/test_tb_suite.py::test_tb05_staff_screen_ui",
+    "status": "Fail",
+    "duration_ms": 18754,
+    "error": "Thiếu thông tin thẻ Quản lý",
+    "screenshots": [
+      "results\\screenshots\\TB-05_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-06",
+    "nodeid": "tests/test_tb_suite.py::test_tb06_own_staff_card_has_no_action_buttons",
+    "status": "Fail",
+    "duration_ms": 19973,
+    "error": "Thẻ của chính quản lý thiếu nhãn '(bạn)'",
+    "screenshots": [
+      "results\\screenshots\\TB-06_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-07",
+    "nodeid": "tests/test_tb_suite.py::test_tb07_locked_account_display",
+    "status": "Fail",
+    "duration_ms": 18742,
+    "error": "Không thấy tài khoản nào có badge 'Đã khoá' và nút 'Mở khoá'",
+    "screenshots": [
+      "results\\screenshots\\TB-07_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-08",
+    "nodeid": "tests/test_tb_suite.py::test_tb08_history_section_ui_in_detail",
+    "status": "Fail",
+    "duration_ms": 107238,
+    "error": "Không tìm thấy phần tử giao diện hoặc hết thời gian chờ ở bước: [TB-08] Hiển thị mục Lịch sử trong chi tiết (việc mới ghi 'Chưa có thay đổi nào', việc đã sửa ghi lịch sử).",
+    "screenshots": [
+      "results\\screenshots\\TB-08_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-09",
+    "nodeid": "tests/test_tb_suite.py::test_tb09_assign_task_creates_notification",
+    "status": "Pass",
+    "duration_ms": 59869,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-09_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-10",
+    "nodeid": "tests/test_tb_suite.py::test_tb10_tap_notification_opens_detail_and_marks_read",
+    "status": "Pass",
+    "duration_ms": 36967,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-10_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-11",
+    "nodeid": "tests/test_tb_suite.py::test_tb11_mark_all_notifications_read",
+    "status": "Pass",
+    "duration_ms": 49072,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-11_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-12",
+    "nodeid": "tests/test_tb_suite.py::test_tb12_status_change_notifies_assignee",
+    "status": "Fail",
+    "duration_ms": 121234,
+    "error": "Không tìm thấy phần tử giao diện hoặc hết thời gian chờ ở bước: [TB-12] Đổi trạng thái gửi thông báo 🔄 '<quản lý> chuyển việc \"...\" từ Cần làm sang Đang làm' cho A.",
+    "screenshots": [
+      "results\\screenshots\\TB-12_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-13",
+    "nodeid": "tests/test_tb_suite.py::test_tb13_self_action_does_not_notify_self",
+    "status": "Pass",
+    "duration_ms": 30348,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-13_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-14",
+    "nodeid": "tests/test_tb_suite.py::test_tb14_due_soon_notification_created_once",
+    "status": "Pass",
+    "duration_ms": 49126,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-14_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-15",
+    "nodeid": "tests/test_tb_suite.py::test_tb15_history_records_priority_and_due_date_edit",
+    "status": "Fail",
+    "duration_ms": 110003,
+    "error": "Không tìm thấy phần tử giao diện hoặc hết thời gian chờ ở bước: [TB-15] Lịch sử ghi sửa ưu tiên ('Sửa Mức ưu tiên: Trung bình → Cao') và hạn ('01/03/2027').",
+    "screenshots": [
+      "results\\screenshots\\TB-15_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-16",
+    "nodeid": "tests/test_tb_suite.py::test_tb16_history_records_assignee_change",
+    "status": "Pass",
+    "duration_ms": 118883,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-16_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-17",
+    "nodeid": "tests/test_tb_suite.py::test_tb17_promote_member_to_manager",
+    "status": "Pass",
+    "duration_ms": 21589,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-17_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-18",
+    "nodeid": "tests/test_tb_suite.py::test_tb18_demote_manager_to_member",
+    "status": "Pass",
+    "duration_ms": 38986,
+    "error": "",
+    "screenshots": [
+      "results\\screenshots\\TB-18_01_FINAL-PASS.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-19",
+    "nodeid": "tests/test_tb_suite.py::test_tb19_lock_account_takes_effect",
+    "status": "Fail",
+    "duration_ms": 23522,
+    "error": "Tài khoản A đã khoá nhưng vẫn hiện trong mục 'Gán cho'",
+    "screenshots": [
+      "results\\screenshots\\TB-19_01_FINAL-FAIL.png"
+    ]
+  },
+  {
+    "zephyr_id": "TB-20",
+    "nodeid": "tests/test_tb_suite.py::test_tb20_unlock_account_restores_access",
+    "status": "Fail",
+    "duration_ms": 19474,
+    "error": "Sau khi mở khoá badge 'Đã khoá' vẫn còn",
+    "screenshots": [
+      "results\\screenshots\\TB-20_01_FINAL-FAIL.png"
+    ]
+  }
+]
