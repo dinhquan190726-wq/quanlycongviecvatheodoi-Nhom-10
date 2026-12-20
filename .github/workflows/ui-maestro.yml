@@ -1,0 +1,71 @@
+name: Kiểm thử giao diện (Maestro)
+on:
+  workflow_dispatch:
+    inputs:
+      flow:
+        description: 'Thư mục hoặc file kịch bản (mặc định: tất cả 35 kịch bản)'
+        default: 'maestro/flows'
+  # Bỏ dấu # hai dòng dưới nếu muốn chạy mỗi tối (giờ UTC), tránh chạy mỗi lần push vì rất chậm
+  # schedule:
+  #   - cron: '0 17 * * *'
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Repo > Settings > Secrets and variables > Actions > tab Variables
+      APK_URL: https://github.com/dinhquan190726-wq/quanlycongviecvatheodoi-Nhom-10/releases/download/apk-v1/qlcv.apk
+      API_URL: ${{ vars.API_URL || 'https://quanlycongviecvatheodoi-nhom-10.onrender.com' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+
+      - name: Tải APK
+        run: |
+          test -n "$APK_URL" || { echo "::error::Chưa đặt biến APK_URL (link tải file .apk)"; exit 1; }
+          curl -fL "$APK_URL" -o qlcv.apk
+          ls -l qlcv.apk
+
+      - name: Đánh thức API trên Render (gói Free ngủ sau 15 phút)
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$API_URL" || true)
+            echo "lần $i: HTTP $code"
+            [ "$code" != "000" ] && [ "$code" -lt 500 ] && exit 0
+            sleep 10
+          done
+          echo "::error::API không phản hồi"; exit 1
+
+      - name: Tạo sẵn thành viên tv@t.vn cho kịch bản 33 (đã tồn tại thì bỏ qua)
+        run: |
+          curl -s -X POST "$API_URL/auth/register" -H 'Content-Type: application/json' \
+            -d '{"name":"TV Thong Bao","email":"tv@t.vn","password":"123456"}' || true
+
+      - name: Cài Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Bật KVM cho máy ảo
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Chạy Maestro trên máy ảo Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash maestro/ci-run.sh "${{ inputs.flow || 'maestro/flows' }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ket-qua-maestro
+          path: maestro/reports/
